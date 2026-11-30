@@ -1,0 +1,6 @@
+__pycache__/
+.ipynb_checkpoints/
+slides/node_modules/
+slides/package-lock.json
+resultats.zip
+*.pyc

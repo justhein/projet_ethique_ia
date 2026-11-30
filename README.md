@@ -1,3 +1,50 @@
-# projet_ethique_ia
+# Accorder un prêt sans discriminer : un LLM éthique *by design*
 
-Projet Ethics of AI #4 (ECE Paris, Ing Data & IA).
+Projet du cours **Ethics of AI #4** (ECE Paris, Ing Data & IA). L'objectif est de rendre éthique *by design* un workflow d'IA classique, celui d'un LLM qui décide d'accorder ou non un crédit.
+
+[![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/justhein/projet_ethique_ia/blob/main/projet_ethique_ia.ipynb)
+
+## Ce que fait le projet
+
+| Étape de la consigne | Où |
+|---|---|
+| Dataset réel, mise en lumière et réduction des biais | `projet_ethique_ia.ipynb`, §1 à 3 |
+| Adaptation d'un LLM par **Full fine-tuning**, **LoRA** et **Distillation**, benchmark et choix | §4 |
+| Utilisation comme assistant de décision de crédit (démo Léa / Thomas) | §5 |
+| Explication des décisions avec **LIME** et **SHAP** | §6 |
+| Bilan *ethics by design* : 7 principes, parties prenantes, red teaming, limites | §7 |
+| Slides de présentation (10 min) | `slides/presentation.pptx` |
+
+- **Dataset** : [German Credit (UCI Statlog)](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data), 1 000 demandes de crédit, licence CC BY 4.0, copie brute dans `data/german.data`.
+- **Biais étudiés** : âge (moins de 25 ans) et sexe. Dans l'historique, le Disparate Impact vaut 0,82 pour l'âge et 0,90 pour le sexe.
+- **Réduction** : retrait des variables sensibles du texte (*protégé par défaut*) et *reweighing* (Kamiran & Calders, 2012).
+- **LLM** : famille Pythia (EleutherAI). Full FT et LoRA sur Pythia-160m, distillation de Pythia-410m vers Pythia-70m.
+
+## Exécuter le notebook
+
+1. Ouvrir `projet_ethique_ia.ipynb` dans **Google Colab** (badge ci-dessus).
+2. *Exécution → Modifier le type d'exécution → GPU T4*.
+3. *Exécution → Tout exécuter* (25 à 35 minutes environ).
+4. À la fin, `resultats.zip` est téléchargé. Il contient `results/` (dont `summary.json`) et `figures/`.
+
+Sans GPU, la partie LLM est très lente. `SMOKE_TEST=1` sert uniquement à tester le code avec des mini-modèles aléatoires : les résultats LLM n'ont alors aucun sens.
+
+## Régénérer les slides avec les résultats Colab
+
+Les slides sur les données et les biais utilisent déjà les vrais résultats (`results/summary_cpu.json`). Les slides LLM (benchmark, démo, LIME/SHAP, red teaming) se remplissent automatiquement dès que `results/summary.json` est présent :
+
+```bash
+unzip resultats.zip          # à la racine du repo
+cd slides && npm install && npm run build
+```
+
+## Structure
+
+```
+projet_ethique_ia.ipynb   notebook complet (Colab)
+data/german.data          dataset brut UCI
+results/summary_cpu.json  résultats données + forêt aléatoire (exécutés hors GPU)
+figures/                  figures exportées par le notebook
+slides/                   build_slides.js → presentation.pptx
+requirements.txt          dépendances Python (hors Colab)
+```
