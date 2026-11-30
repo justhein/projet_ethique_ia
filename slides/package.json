@@ -1,0 +1,6 @@
+{
+  "name": "projet-ethique-ia-slides",
+  "private": true,
+  "scripts": { "build": "node build_slides.js" },
+  "dependencies": { "pptxgenjs": "^3.12.0" }
+}

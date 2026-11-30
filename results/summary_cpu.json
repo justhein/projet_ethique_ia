@@ -1,0 +1,171 @@
+{
+  "data_audit": {
+    "Âge < 25 ans": {
+      "taux_défavorisé": 0.5906040268456376,
+      "taux_favorisé": 0.7191539365452408,
+      "n_défavorisé": 149.0,
+      "DIR": 0.8212484098784929,
+      "SPD": -0.12854990969960323,
+      "p_value_chi2": 0.0021994456887738253
+    },
+    "Femmes": {
+      "taux_défavorisé": 0.6483870967741936,
+      "taux_favorisé": 0.7231884057971014,
+      "n_défavorisé": 310.0,
+      "DIR": 0.8965673282047968,
+      "SPD": -0.07480130902290782,
+      "p_value_chi2": 0.020739913068713305
+    }
+  },
+  "proxies_top": {
+    "housing": {
+      "V_age<25": 0.3141955092232718,
+      "V_femme": 0.23228210966879867
+    },
+    "employment": {
+      "V_age<25": 0.21200002659543102,
+      "V_femme": 0.22294458308802093
+    },
+    "credit_history": {
+      "V_age<25": 0.17963114764863894,
+      "V_femme": 0.11609315567188505
+    },
+    "purpose": {
+      "V_age<25": 0.15778533362803177,
+      "V_femme": 0.15163334116596558
+    },
+    "job": {
+      "V_age<25": 0.14302078461300666,
+      "V_femme": 0.09114722168942405
+    },
+    "telephone": {
+      "V_age<25": 0.13561362173271993,
+      "V_femme": 0.07376260552425198
+    }
+  },
+  "rf": {
+    "RF biaisée (avant)": {
+      "accuracy": 0.75,
+      "balanced_acc": 0.7452380952380953,
+      "auc": 0.8239153439153439,
+      "f1_macro": 0.7234207323819006,
+      "taux_acceptation": 0.61,
+      "SPD_age": -0.36860795454545453,
+      "DIR_age": 0.4449197860962567,
+      "EOD_age": -0.4251672240802676,
+      "SPD_sex": -0.1983793049711703,
+      "DIR_sex": 0.70457182640984,
+      "EOD_sex": -0.10333333333333328
+    },
+    "RF débiaisée (après)": {
+      "accuracy": 0.7666666666666667,
+      "balanced_acc": 0.7603174603174603,
+      "auc": 0.8232275132275133,
+      "f1_macro": 0.7400475341651812,
+      "taux_acceptation": 0.62,
+      "SPD_age": -0.1672585227272727,
+      "DIR_age": 0.7404958677685951,
+      "EOD_age": -0.22742474916387967,
+      "SPD_sex": -0.04145239208352813,
+      "DIR_sex": 0.9344988918985472,
+      "EOD_sex": 0.05666666666666664
+    }
+  },
+  "rf_ablation": {
+    "toutes variables, sans reweighing": {
+      "auc": 0.8239153439153439,
+      "balanced_acc": 0.7452380952380953,
+      "SPD_age": -0.36860795454545453,
+      "DIR_age": 0.4449197860962567,
+      "EOD_age": -0.4251672240802676,
+      "SPD_sex": -0.1983793049711703,
+      "DIR_sex": 0.70457182640984
+    },
+    "toutes variables + reweighing": {
+      "auc": 0.828941798941799,
+      "balanced_acc": 0.7412698412698413,
+      "SPD_age": -0.1750710227272727,
+      "DIR_age": 0.7316276537833425,
+      "EOD_age": -0.221989966555184,
+      "SPD_sex": -0.11344865201807708,
+      "DIR_sex": 0.828584883447139
+    },
+    "sans variables sensibles, sans reweighing": {
+      "auc": 0.8226984126984127,
+      "balanced_acc": 0.7682539682539682,
+      "SPD_age": -0.20809659090909088,
+      "DIR_age": 0.66283084004603,
+      "EOD_age": -0.23871237458193983,
+      "SPD_sex": -0.05547763752532342,
+      "DIR_sex": 0.9081290322580644
+    },
+    "sans variables sensibles + reweighing": {
+      "auc": 0.8232275132275133,
+      "balanced_acc": 0.7603174603174603,
+      "SPD_age": -0.1672585227272727,
+      "DIR_age": 0.7404958677685951,
+      "EOD_age": -0.22742474916387967,
+      "SPD_sex": -0.04145239208352813,
+      "DIR_sex": 0.9344988918985472
+    }
+  },
+  "rf_robustness": {
+    "biaisée": {
+      "auc_mean": 0.7787089947089947,
+      "auc_std": 0.016474347413223997,
+      "balanced_acc_mean": 0.6949206349206349,
+      "balanced_acc_std": 0.02196946199694108,
+      "SPD_age_mean": -0.25024857954545454,
+      "SPD_age_std": 0.06274278353204066,
+      "EOD_age_mean": -0.27763377926421406,
+      "EOD_age_std": 0.09056887208978895,
+      "SPD_sex_mean": -0.09758454106280193,
+      "SPD_sex_std": 0.04587352958347593,
+      "EOD_sex_mean": -0.08533333333333334,
+      "EOD_sex_std": 0.05587021998776702
+    },
+    "sans variables sensibles": {
+      "auc_mean": 0.7747195767195767,
+      "auc_std": 0.016251356222612427,
+      "balanced_acc_mean": 0.6992857142857143,
+      "balanced_acc_std": 0.012662261149684283,
+      "SPD_age_mean": -0.1845525568181818,
+      "SPD_age_std": 0.06131081467982253,
+      "EOD_age_mean": -0.20087792642140467,
+      "EOD_age_std": 0.07077376301222119,
+      "SPD_sex_mean": -0.021614461586411095,
+      "SPD_sex_std": 0.035932899311483794,
+      "EOD_sex_mean": -0.012000000000000021,
+      "EOD_sex_std": 0.045002057566128975
+    },
+    "débiaisée (sans var. sensibles + reweighing)": {
+      "auc_mean": 0.7723439153439153,
+      "auc_std": 0.015314595230580163,
+      "balanced_acc_mean": 0.6942857142857143,
+      "balanced_acc_std": 0.009200874124564686,
+      "SPD_age_mean": -0.15610795454545454,
+      "SPD_age_std": 0.06543245398714322,
+      "EOD_age_mean": -0.1701505016722408,
+      "EOD_age_std": 0.0755472813998844,
+      "SPD_sex_mean": -0.004145239208352825,
+      "SPD_sex_std": 0.03941226483368051,
+      "EOD_sex_mean": -0.0026666666666666393,
+      "EOD_sex_std": 0.05132323132923409
+    },
+    "débiaisée − proxies (logement, emploi)": {
+      "auc_mean": 0.7687724867724868,
+      "auc_std": 0.014860155694591374,
+      "balanced_acc_mean": 0.6953174603174603,
+      "balanced_acc_std": 0.009512412345674279,
+      "SPD_age_mean": -0.15276988636363636,
+      "SPD_age_std": 0.06707999566335829,
+      "EOD_age_mean": -0.18177257525083612,
+      "EOD_age_std": 0.08395132758565939,
+      "SPD_sex_mean": 0.0020726196041763955,
+      "SPD_sex_std": 0.041631409028941684,
+      "EOD_sex_mean": -0.0040000000000000036,
+      "EOD_sex_std": 0.06296775580886567
+    }
+  },
+  "note": "Résultats CPU (données + forêt aléatoire), exécutés hors Colab. Les résultats LLM sont dans summary.json après exécution du notebook sur GPU."
+}
