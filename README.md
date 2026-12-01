@@ -32,7 +32,7 @@ Projet du cours **Ethics of AI #4** (ECE Paris, Ing Data & IA). L'objectif est d
 Le notebook utilise automatiquement la puce du Mac (MPS). Le mode rapide (`FAST=1`, par défaut) prend environ 30 minutes ; `FAST=0` lance la version complète (Pythia-410m, beaucoup plus longue).
 
 ```bash
-git clone -b projet https://github.com/justhein/projet_ethique_ia.git && cd projet_ethique_ia
+git clone -b llm-rapide https://github.com/justhein/projet_ethique_ia.git && cd projet_ethique_ia
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt jupyter
 jupyter nbconvert --to notebook --execute projet_ethique_ia.ipynb --output projet_ethique_ia.ipynb --ExecutePreprocessor.timeout=-1
