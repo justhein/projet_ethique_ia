@@ -185,9 +185,9 @@ s.addText("Trois façons d'adapter un LLM (Pythia)", { placeholder: "title" });
 const bench = llm ? llm.llm_benchmark : null;
 const row = (m, setup = "debiased") => bench && bench.find((r) => r.method === m && r.setup === setup);
 const methods = [
-  { key: "full_ft", name: "Full fine-tuning", model: "Pythia-160m", what: "Tous les paramètres sont entraînés", pro: "Meilleure performance potentielle", con: "Coûteux, risque de sur-apprentissage" },
-  { key: "lora", name: "LoRA", model: "Pythia-160m, rang 16", what: "Petites matrices dans l'attention, modèle de base gelé", pro: "Très peu de paramètres, rapide", con: "Peut plafonner sous le full FT" },
-  { key: "distillation", name: "Distillation", model: "Pythia-410m → 70m", what: "Un élève imite les probabilités d'un professeur fine-tuné", pro: "Modèle léger et rapide en production", con: "Perte attendue, dépend du professeur" },
+  { key: "full_ft", name: "Full fine-tuning", model: "Pythia-410m", what: "Tous les paramètres sont entraînés", pro: "Meilleure performance potentielle", con: "Coûteux, risque de sur-apprentissage" },
+  { key: "lora", name: "LoRA", model: "Pythia-410m, rang 16", what: "Petites matrices dans l'attention et le MLP, modèle de base gelé", pro: "Très peu de paramètres, rapide", con: "Peut plafonner sous le full FT" },
+  { key: "distillation", name: "Distillation", model: "Pythia-410m → 160m", what: "Un élève imite les probabilités d'un professeur fine-tuné", pro: "Modèle léger et rapide en production", con: "Perte attendue, dépend du professeur" },
 ];
 methods.forEach((m, i) => {
   const x = 0.5 + i * 3.07, r = row(m.key);
@@ -207,14 +207,14 @@ methods.forEach((m, i) => {
 });
 txt(s, "Protocole commun : demande sérialisée en texte → tête de classification (accord / refus) · pondération des exemples · meilleure époque sur la validation · chaque méthode entraînée en configuration biaisée et débiaisée.",
   { x: 0.5, y: 4.4, w: 9.0, h: 0.7, fontSize: 12, color: C.text2 });
-s.addNotes("Les trois méthodes du cours 3, sur la famille Pythia (modèles ouverts, données d'entraînement documentées). Chaque demande est transformée en texte puis classée. Pour la distillation, un Pythia-410m entraîné en full FT sert de professeur à un Pythia-70m.");
+s.addNotes("Les trois méthodes du cours 3, sur la famille Pythia (modèles ouverts, données d'entraînement documentées). Chaque demande est transformée en texte puis classée. Pour la distillation, le Pythia-410m du full FT sert de professeur à un Pythia-160m.");
 
 // ---------- 7. Benchmark ----------
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "LLM" });
 s.addText("Benchmark : performance, équité et coût", { placeholder: "title" });
 if (bench) {
   const head = ["Méthode (débiaisée)", "AUC", "Acc. équilibrée", "SPD âge", "SPD sexe", "Param. entraînés", "Temps", "Taille déployée"].map((t) => ({ text: t, options: { bold: true, color: THEME.colors.lt1, fill: { color: THEME.colors.dk1 }, fontSize: 11 } }));
-  const nice = { full_ft: "Full FT (160m)", lora: "LoRA (160m)", distillation: "Distillation (410m → 70m)" };
+  const nice = { full_ft: "Full FT (410m)", lora: "LoRA (410m)", distillation: "Distillation (410m → 160m)" };
   const rows = ["full_ft", "lora", "distillation"].map((m) => {
     const r = row(m), chosen = m === llm.chosen_method;
     const o = { fontSize: 11, bold: chosen, fill: { color: chosen ? "E3F0EA" : THEME.colors.lt1 } };

@@ -18,13 +18,13 @@ Projet du cours **Ethics of AI #4** (ECE Paris, Ing Data & IA). L'objectif est d
 - **Dataset** : [German Credit (UCI Statlog)](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data), 1 000 demandes de crédit, licence CC BY 4.0, copie brute dans `data/german.data`.
 - **Biais étudiés** : âge (moins de 25 ans) et sexe. Dans l'historique, le Disparate Impact vaut 0,82 pour l'âge et 0,90 pour le sexe.
 - **Réduction** : retrait des variables sensibles du texte (*protégé par défaut*) et *reweighing* (Kamiran & Calders, 2012).
-- **LLM** : famille Pythia (EleutherAI). Full FT et LoRA sur Pythia-160m, distillation de Pythia-410m vers Pythia-70m.
+- **LLM** : famille Pythia (EleutherAI). Full FT et LoRA sur Pythia-410m, distillation du Pythia-410m (full FT) vers Pythia-160m.
 
 ## Exécuter le notebook
 
 1. Ouvrir `projet_ethique_ia.ipynb` dans **Google Colab** (badge ci-dessus).
 2. *Exécution → Modifier le type d'exécution → GPU T4*.
-3. *Exécution → Tout exécuter* (25 à 35 minutes environ).
+3. *Exécution → Tout exécuter* (45 à 60 minutes environ).
 4. À la fin, `resultats.zip` est téléchargé. Il contient `results/` (dont `summary.json`) et `figures/`.
 
 Sans GPU, la partie LLM est très lente. `SMOKE_TEST=1` sert uniquement à tester le code avec des mini-modèles aléatoires : les résultats LLM n'ont alors aucun sens.
