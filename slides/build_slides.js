@@ -352,9 +352,26 @@ s.addText([
 ], { placeholder: "body", paraSpaceAfter: 6 });
 s.addNotes("En résumé : l'éthique by design, c'est intégrer l'équité et la transparence à chaque étape, des données à l'explication, plutôt que d'auditer à la fin. Merci, nous sommes prêts pour vos questions.");
 
+// pptxgenjs 3.12 répète <a:pPr> devant chaque morceau de texte d'un même paragraphe.
+// Le schéma OOXML n'autorise <a:pPr> qu'en tête de paragraphe : PowerPoint et Keynote masquent alors la zone de texte.
+async function fixMidParagraphPPr(file) {
+  const JSZip = require(require.resolve("jszip", { paths: [require.resolve("pptxgenjs")] }));
+  const zip = await JSZip.loadAsync(fs.readFileSync(file));
+  const bad = /(<\/a:r>|<a:br\/>|<a:br>(?:.*?)<\/a:br>)<a:pPr\b[^>]*?(?:\/>|>.*?<\/a:pPr>)/g;
+  let n = 0;
+  for (const name of Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f))) {
+    let xml = await zip.file(name).async("string"), prev;
+    do { prev = xml; xml = xml.replace(bad, (m, end) => (n++, end)); } while (xml !== prev);
+    zip.file(name, xml);
+  }
+  fs.writeFileSync(file, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  return n;
+}
+
 (async () => {
   await pres.writeFile({ fileName: OUT });
   const { applyTheme } = require("./apply_theme.js");
   await applyTheme(OUT, THEME);
+  await fixMidParagraphPPr(OUT);
   console.log("Écrit :", OUT, llm ? "(avec résultats LLM)" : "(sans résultats LLM)");
 })();
