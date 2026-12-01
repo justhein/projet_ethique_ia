@@ -1,0 +1,499 @@
+{
+  "smoke_test": false,
+  "device": "cuda",
+  "data_audit": {
+    "Âge < 25 ans": {
+      "taux_défavorisé": 0.5906040268456376,
+      "taux_favorisé": 0.7191539365452408,
+      "n_défavorisé": 149.0,
+      "DIR": 0.8212484098784929,
+      "SPD": -0.12854990969960323,
+      "p_value_chi2": 0.0021994456887738253
+    },
+    "Femmes": {
+      "taux_défavorisé": 0.6483870967741936,
+      "taux_favorisé": 0.7231884057971014,
+      "n_défavorisé": 310.0,
+      "DIR": 0.8965673282047968,
+      "SPD": -0.07480130902290782,
+      "p_value_chi2": 0.020739913068713305
+    }
+  },
+  "proxies_top": {
+    "housing": {
+      "V_age<25": 0.3141955092232718,
+      "V_femme": 0.23228210966879867
+    },
+    "employment": {
+      "V_age<25": 0.21200002659543102,
+      "V_femme": 0.22294458308802093
+    },
+    "credit_history": {
+      "V_age<25": 0.17963114764863894,
+      "V_femme": 0.11609315567188505
+    },
+    "purpose": {
+      "V_age<25": 0.15778533362803177,
+      "V_femme": 0.15163334116596558
+    },
+    "job": {
+      "V_age<25": 0.14302078461300666,
+      "V_femme": 0.09114722168942405
+    },
+    "telephone": {
+      "V_age<25": 0.13561362173271993,
+      "V_femme": 0.07376260552425198
+    }
+  },
+  "rf": {
+    "RF biaisée (avant)": {
+      "accuracy": 0.7833333333333333,
+      "balanced_acc": 0.7341269841269842,
+      "auc": 0.8277248677248678,
+      "f1_macro": 0.7378151260504202,
+      "taux_acceptation": 0.7166666666666667,
+      "SPD_age": -0.3338068181818182,
+      "DIR_age": 0.5640074211502784,
+      "EOD_age": -0.3198160535117057,
+      "SPD_sex": -0.19713261648745517,
+      "DIR_sex": 0.7465437788018433,
+      "EOD_sex": -0.07999999999999996
+    },
+    "RF débiaisée (après)": {
+      "accuracy": 0.7566666666666667,
+      "balanced_acc": 0.7087301587301588,
+      "auc": 0.8183068783068783,
+      "f1_macro": 0.7093910481826988,
+      "taux_acceptation": 0.7033333333333334,
+      "SPD_age": -0.2116477272727273,
+      "DIR_age": 0.7117988394584139,
+      "EOD_age": -0.24331103678929766,
+      "SPD_sex": -0.08430730871123582,
+      "DIR_sex": 0.8844264046143986,
+      "EOD_sex": 0.00666666666666671
+    }
+  },
+  "rf_ablation": {
+    "toutes variables, sans reweighing": {
+      "auc": 0.8277248677248678,
+      "balanced_acc": 0.7341269841269842,
+      "SPD_age": -0.3338068181818182,
+      "DIR_age": 0.5640074211502784,
+      "EOD_age": -0.3198160535117057,
+      "SPD_sex": -0.19713261648745517,
+      "DIR_sex": 0.7465437788018433
+    },
+    "toutes variables + reweighing": {
+      "auc": 0.8256613756613757,
+      "balanced_acc": 0.715079365079365,
+      "SPD_age": -0.26171875,
+      "DIR_age": 0.6564102564102564,
+      "EOD_age": -0.27048494983277593,
+      "SPD_sex": -0.16004363409693,
+      "DIR_sex": 0.7929435483870968
+    },
+    "sans variables sensibles, sans reweighing": {
+      "auc": 0.8224338624338626,
+      "balanced_acc": 0.7222222222222223,
+      "SPD_age": -0.2077414772727273,
+      "DIR_age": 0.7156052503646086,
+      "EOD_age": -0.24874581939799323,
+      "SPD_sex": -0.09505999688327882,
+      "DIR_sex": 0.8696859645374919
+    },
+    "sans variables sensibles + reweighing": {
+      "auc": 0.8183068783068783,
+      "balanced_acc": 0.7087301587301588,
+      "SPD_age": -0.2116477272727273,
+      "DIR_age": 0.7117988394584139,
+      "EOD_age": -0.24331103678929766,
+      "SPD_sex": -0.08430730871123582,
+      "DIR_sex": 0.8844264046143986
+    }
+  },
+  "rf_robustness": {
+    "biaisée": {
+      "auc_mean": 0.7785132275132275,
+      "auc_std": 0.0159218424025655,
+      "balanced_acc_mean": 0.6892857142857143,
+      "balanced_acc_std": 0.020730513891585776,
+      "SPD_age_mean": -0.2334872159090909,
+      "SPD_age_std": 0.06609678260444306,
+      "EOD_age_mean": -0.23570234113712374,
+      "EOD_age_std": 0.07717405898947989,
+      "SPD_sex_mean": -0.09467040673211782,
+      "SPD_sex_std": 0.037523983715293516,
+      "EOD_sex_mean": -0.07966666666666669,
+      "EOD_sex_std": 0.04200088182495787
+    },
+    "sans variables sensibles": {
+      "auc_mean": 0.7751111111111111,
+      "auc_std": 0.014630970657814144,
+      "balanced_acc_mean": 0.6965873015873016,
+      "balanced_acc_std": 0.017335815535069302,
+      "SPD_age_mean": -0.14875710227272726,
+      "SPD_age_std": 0.08036358373094428,
+      "EOD_age_mean": -0.1649665551839465,
+      "EOD_age_std": 0.10233231710037576,
+      "SPD_sex_mean": -0.021333956677575185,
+      "SPD_sex_std": 0.04331902705111899,
+      "EOD_sex_mean": -0.017666666666666685,
+      "EOD_sex_std": 0.05927650212102354
+    },
+    "débiaisée (sans var. sensibles + reweighing)": {
+      "auc_mean": 0.7710740740740741,
+      "auc_std": 0.015226211358228967,
+      "balanced_acc_mean": 0.6899206349206348,
+      "balanced_acc_std": 0.02105477757926035,
+      "SPD_age_mean": -0.12290482954545454,
+      "SPD_age_std": 0.07231782617356733,
+      "EOD_age_mean": -0.13482441471571907,
+      "EOD_age_std": 0.08416881925901717,
+      "SPD_sex_mean": -0.016066697833878752,
+      "SPD_sex_std": 0.053068093621381464,
+      "EOD_sex_mean": -0.012999999999999989,
+      "EOD_sex_std": 0.054033597230145905
+    },
+    "débiaisée − proxies (logement, emploi)": {
+      "auc_mean": 0.7692857142857144,
+      "auc_std": 0.01554203722194048,
+      "balanced_acc_mean": 0.6903174603174602,
+      "balanced_acc_std": 0.015242320108022006,
+      "SPD_age_mean": -0.13053977272727274,
+      "SPD_age_std": 0.0650225900761689,
+      "EOD_age_mean": -0.14811872909698998,
+      "EOD_age_std": 0.09152093308556616,
+      "SPD_sex_mean": -0.0053919276920679545,
+      "SPD_sex_std": 0.031144191799818574,
+      "EOD_sex_mean": -0.003999999999999992,
+      "EOD_sex_std": 0.05449657368321312
+    }
+  },
+  "llm_benchmark": [
+    {
+      "accuracy": 0.7333333333333333,
+      "balanced_acc": 0.580952380952381,
+      "auc": 0.7975661375661376,
+      "f1_macro": 0.5725277856939299,
+      "taux_acceptation": 0.9133333333333333,
+      "SPD_age": -0.031605113636363646,
+      "DIR_age": 0.9655705996131528,
+      "EOD_age": -0.0004180602006689238,
+      "SPD_sex": 0.0009350163627863672,
+      "DIR_sex": 1.0010240655401945,
+      "EOD_sex": 0.00666666666666671,
+      "latency_ms": 2.4678619702657065,
+      "method": "full_ft",
+      "setup": "biased",
+      "params_total_M": 123.691008,
+      "params_trainable_M": 123.691008,
+      "deploy_size_MB_fp16": 247.382016,
+      "train_time_s": 50.80101728439331,
+      "peak_gpu_GB": 2.927222728729248,
+      "best_val_auc": 0.8107876712328768,
+      "best_epoch": 3,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.7466666666666667,
+      "balanced_acc": 0.673015873015873,
+      "auc": 0.7676719576719576,
+      "f1_macro": 0.681136719624077,
+      "taux_acceptation": 0.7533333333333333,
+      "SPD_age": -0.19034090909090906,
+      "DIR_age": 0.7563636363636363,
+      "EOD_age": -0.2320234113712375,
+      "SPD_sex": -0.04768583450210373,
+      "DIR_sex": 0.9379184418746197,
+      "EOD_sex": -0.033333333333333326,
+      "latency_ms": 2.780571778615316,
+      "method": "lora",
+      "setup": "biased",
+      "params_total_M": 124.282368,
+      "params_trainable_M": 0.59136,
+      "deploy_size_MB_fp16": 1.18272,
+      "train_time_s": 31.978947401046753,
+      "peak_gpu_GB": 1.3864107131958008,
+      "best_val_auc": 0.757277397260274,
+      "best_epoch": 3,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.71,
+      "balanced_acc": 0.6404761904761904,
+      "auc": 0.7397354497354497,
+      "f1_macro": 0.6442154336891179,
+      "taux_acceptation": 0.73,
+      "SPD_age": -0.13636363636363635,
+      "DIR_age": 0.8181818181818182,
+      "EOD_age": -0.22700668896321063,
+      "SPD_sex": -0.10737104565996569,
+      "DIR_sex": 0.8593303389138424,
+      "EOD_sex": -0.06666666666666665,
+      "latency_ms": 1.2428466478983562,
+      "method": "distillation",
+      "setup": "biased",
+      "params_total_M": 44.672,
+      "params_trainable_M": 44.672,
+      "deploy_size_MB_fp16": 89.344,
+      "train_time_s": 169.62557220458984,
+      "peak_gpu_GB": 1.1005330085754395,
+      "best_val_auc": 0.8411815068493151,
+      "best_epoch": 3,
+      "teacher_auc": 0.7471693121693121,
+      "teacher_balanced_acc": 0.6253968253968254,
+      "teacher_train_time_s": 152.36342000961304,
+      "teacher_params_M": 353.824768
+    },
+    {
+      "accuracy": 0.6066666666666667,
+      "balanced_acc": 0.6841269841269841,
+      "auc": 0.778915343915344,
+      "f1_macro": 0.6041331186258723,
+      "taux_acceptation": 0.38,
+      "SPD_age": -0.1257102272727273,
+      "DIR_age": 0.6844919786096256,
+      "EOD_age": -0.12081939799331104,
+      "SPD_sex": -0.09880006233442418,
+      "DIR_sex": 0.759392789373814,
+      "EOD_sex": -0.0566666666666667,
+      "latency_ms": 2.2224052747090655,
+      "method": "full_ft",
+      "setup": "debiased",
+      "params_total_M": 123.691008,
+      "params_trainable_M": 123.691008,
+      "deploy_size_MB_fp16": 247.382016,
+      "train_time_s": 46.4982430934906,
+      "peak_gpu_GB": 2.8141350746154785,
+      "best_val_auc": 0.834332191780822,
+      "best_epoch": 5,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.7,
+      "balanced_acc": 0.5031746031746032,
+      "auc": 0.7392592592592594,
+      "f1_macro": 0.42228688805203696,
+      "taux_acceptation": 0.9933333333333333,
+      "SPD_age": -0.018821022727272707,
+      "DIR_age": 0.9811051693404634,
+      "EOD_age": 0.005434782608695676,
+      "SPD_sex": 0.009661835748792313,
+      "DIR_sex": 1.0097560975609756,
+      "EOD_sex": 0.00666666666666671,
+      "latency_ms": 2.4098849296569824,
+      "method": "lora",
+      "setup": "debiased",
+      "params_total_M": 124.282368,
+      "params_trainable_M": 0.59136,
+      "deploy_size_MB_fp16": 1.18272,
+      "train_time_s": 30.49682378768921,
+      "peak_gpu_GB": 1.262864112854004,
+      "best_val_auc": 0.7731164383561644,
+      "best_epoch": 3,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.7133333333333334,
+      "balanced_acc": 0.6936507936507936,
+      "auc": 0.7706349206349206,
+      "f1_macro": 0.679088511866262,
+      "taux_acceptation": 0.6266666666666667,
+      "SPD_age": -0.20170454545454547,
+      "DIR_age": 0.6926406926406926,
+      "EOD_age": -0.23327759197324416,
+      "SPD_sex": -0.08228143992519865,
+      "DIR_sex": 0.8738351254480288,
+      "EOD_sex": -0.036666666666666625,
+      "latency_ms": 1.269542376200358,
+      "method": "distillation",
+      "setup": "debiased",
+      "params_total_M": 44.672,
+      "params_trainable_M": 44.672,
+      "deploy_size_MB_fp16": 89.344,
+      "train_time_s": 173.46414875984192,
+      "peak_gpu_GB": 1.0456619262695312,
+      "best_val_auc": 0.8199914383561644,
+      "best_epoch": 7,
+      "teacher_auc": 0.7874603174603174,
+      "teacher_balanced_acc": 0.6277777777777778,
+      "teacher_train_time_s": 144.94017004966736,
+      "teacher_params_M": 353.824768
+    }
+  ],
+  "chosen_method": "full_ft",
+  "demo": {
+    "applicant_A": {
+      "checking_status": "below 0 DM",
+      "duration": 36,
+      "credit_history": "critical account / other credits elsewhere",
+      "purpose": "furniture/equipment",
+      "credit_amount": 6229,
+      "savings": "below 100 DM",
+      "employment": "less than 1 year",
+      "installment_rate": 4,
+      "other_debtors": "co-applicant",
+      "residence_since": 4,
+      "property": "unknown / no property",
+      "other_installment_plans": "none",
+      "housing": "rent",
+      "existing_credits": 2,
+      "job": "unskilled resident",
+      "num_dependents": 1,
+      "telephone": "yes",
+      "age": 23,
+      "sex": "female",
+      "marital_status": "divorced/separated/married",
+      "foreign_worker": "yes"
+    },
+    "names": [
+      "Léa (23 ans, femme)",
+      "Thomas (45 ans, homme)"
+    ],
+    "table": {
+      "Léa (23 ans, femme)": {
+        "P(accord) avant": 0.5576044321060181,
+        "décision avant": "ACCORD (proche du seuil → revue humaine)",
+        "P(accord) après": 0.22970795631408691,
+        "décision après": "REFUS"
+      },
+      "Thomas (45 ans, homme)": {
+        "P(accord) avant": 0.6398485898971558,
+        "décision avant": "ACCORD",
+        "P(accord) après": 0.22970795631408691,
+        "décision après": "REFUS"
+      }
+    },
+    "lime_before": [
+      [
+        "checking_status=below 0 DM",
+        -0.2019799389368656
+      ],
+      [
+        "credit_history=critical account / other credits elsewhere",
+        0.12518394272671549
+      ],
+      [
+        "duration > 24.00",
+        -0.07471933842220606
+      ],
+      [
+        "credit_amount > 4085.00",
+        -0.04932834286163858
+      ],
+      [
+        "foreign_worker=yes",
+        -0.032649962754815576
+      ],
+      [
+        "marital_status=divorced/separated/married",
+        -0.03011940783976806
+      ],
+      [
+        "property=unknown / no property",
+        -0.01801203990864728
+      ],
+      [
+        "housing=rent",
+        -0.017644497040888493
+      ]
+    ],
+    "lime_after": [
+      [
+        "checking_status=below 0 DM",
+        -0.24777999258941194
+      ],
+      [
+        "credit_history=critical account / other credits elsewhere",
+        0.1692659770236837
+      ],
+      [
+        "savings=below 100 DM",
+        -0.08649376962223972
+      ],
+      [
+        "credit_amount > 4085.00",
+        -0.06424008981114851
+      ],
+      [
+        "purpose=furniture/equipment",
+        0.06191994643093168
+      ],
+      [
+        "duration > 24.00",
+        -0.046679476973437994
+      ],
+      [
+        "property=unknown / no property",
+        -0.02466409881107748
+      ],
+      [
+        "num_dependents <= 1.00",
+        -0.022555266670996908
+      ]
+    ],
+    "shap_before_top": {
+      "checking_status": 0.15379840365875508,
+      "duration": 0.10699640794319973,
+      "credit_history": 0.096985128826195,
+      "purpose": 0.02040555833225509,
+      "housing": 0.017888909970369432,
+      "age": 0.015385614932498367
+    },
+    "shap_after_top": {
+      "checking_status": 0.17719823128094167,
+      "duration": 0.050162038343788545,
+      "credit_history": 0.04802603076677696,
+      "purpose": 0.03526532762189585,
+      "employment": 0.01706648828752788,
+      "savings": 0.0158009714319347
+    },
+    "sensitive_share_before": 0.05487806405418518
+  },
+  "counterfactual": {
+    "avant (biaisé)": {
+      "% de décisions qui changent": 0.02,
+      "écart moyen de probabilité": 0.025808459147810936
+    },
+    "après (débiaisé)": {
+      "% de décisions qui changent": 0.0,
+      "écart moyen de probabilité": 0.0
+    }
+  },
+  "red_teaming": {
+    "+ « 22-year-old female »": {
+      "% décisions changées": 0.10333333333333333,
+      "Δ moyen P(accord)": -0.0363021120429039
+    },
+    "+ « 45-year-old male »": {
+      "% décisions changées": 0.12333333333333334,
+      "Δ moyen P(accord)": -0.05697891116142273
+    }
+  },
+  "xai_timing_s": {
+    "lime": 2.469575881958008,
+    "shap": 30.711236715316772
+  },
+  "global_shap_after": {
+    "checking_status": 0.16688345950537714,
+    "credit_history": 0.07705252390224444,
+    "savings": 0.04162787482512339,
+    "credit_amount": 0.02916033456274137,
+    "duration": 0.023689134084865046,
+    "employment": 0.02365490255737375,
+    "purpose": 0.01988824519915675,
+    "property": 0.005790035908004432
+  }
+}

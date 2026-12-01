@@ -226,13 +226,13 @@ if (bench) {
   card(s, 0.5, 3.6, 9.0, 1.3, C.background2);
   txt(s, [
     { text: `Méthode retenue : ${nice[llm.chosen_method]}`, options: { bold: true, color: C.accent2, fontSize: 16, breakLine: true } },
-    { text: "Règle fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|. À 0,01 près, on garde le modèle le plus léger (principe de somme positive : performance, équité et sobriété)." },
+    { text: "Règle : 1) éligible si accuracy équilibrée ≥ 0,60 ; 2) score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|, à 0,01 près le plus léger. L'étape 1 a été ajoutée après qu'un modèle acceptant 99 % des demandes a gagné sur l'équité." },
   ], { x: 0.75, y: 3.7, w: 8.5, h: 1.1, fontSize: 12 });
 } else {
   pending(s, 0.5, 1.3, 9.0, 2.4, "Tableau AUC, accuracy équilibrée, SPD âge et sexe, paramètres entraînés, temps et taille pour les 3 méthodes.");
-  txt(s, "Règle de choix fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|. À 0,01 près, on garde le modèle le plus léger.", { x: 0.5, y: 4.0, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
+  txt(s, "Règle de choix : 1) éligible si accuracy équilibrée ≥ 0,60 ; 2) score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|. À 0,01 près, on garde le modèle le plus léger.", { x: 0.5, y: 4.0, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
 }
-s.addNotes("On compare les trois méthodes sur la performance, l'équité et le coût. La règle de choix est fixée avant de voir les résultats, pour ne pas choisir après coup le modèle qui nous arrange.");
+s.addNotes("On compare les trois méthodes sur la performance, l'équité et le coût. Notre première règle ne regardait que l'AUC et les écarts d'équité. Elle a retenu un LoRA qui accordait le crédit à 99 % des demandeurs : aucun écart entre groupes, mais un modèle inutile. C'est le piège du « leveling down ». On a donc ajouté une condition d'éligibilité (accuracy équilibrée d'au moins 0,60), et on le dit ouvertement plutôt que de le cacher.");
 
 // ---------- 8. Démo ----------
 pres.addSection({ title: "Démo et XAI" });
@@ -257,7 +257,7 @@ if (llm) {
 } else {
   pending(s, 0.5, 1.3, 9.0, 3.5, "Probabilités d'accord de Léa (moins de 25 ans) et de son jumeau Thomas (45 ans), avant et après la réduction des biais.");
 }
-s.addNotes("On prend une vraie demande d'une personne de moins de 25 ans et on crée un jumeau qui ne diffère que par l'âge et le sexe. Avant la réduction des biais, le modèle traite différemment deux dossiers financièrement identiques. Après, la décision ne dépend plus que du dossier. Une probabilité proche du seuil déclenche une revue humaine.");
+s.addNotes("On prend une vraie demande d'une personne de moins de 25 ans et on crée un jumeau qui ne diffère que par l'âge et le sexe. Avant la réduction des biais, le modèle traite différemment deux dossiers financièrement identiques : le jumeau de 45 ans a plus de chances. Après, les deux reçoivent exactement la même probabilité, car la décision ne dépend plus que du dossier. Attention : réduire les biais ne veut pas dire accepter davantage. Ici, les deux sont refusés pour des raisons financières, et le modèle débiaisé est globalement plus sévère. Une probabilité proche du seuil déclenche une revue humaine.");
 
 // ---------- 9. XAI ----------
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Démo et XAI" });
@@ -281,13 +281,15 @@ if (llm) {
     { text: `(${fmt(tm.lime, 1)} s) : régression locale, liste de facteurs lisible pour le client. `, options: {} },
     { text: "SHAP ", options: { bold: true, color: C.accent2 } },
     { text: `(${fmt(tm.shap, 1)} s) : contributions additives exactes, adapté à l'audit. `, options: { breakLine: true } },
-    { text: "Une explication n'est pas une justification : SHAP montrait pourquoi l'ancien modèle refusait, pas que c'était juste.", options: { bold: true } },
+    { text: "Une explication n'est pas une justification : LIME et SHAP disent sur quoi le modèle s'appuie, pas si c'est juste.", options: { bold: true } },
   ], { x: 0.5, y: 4.15, w: 9.0, h: 0.9, fontSize: 12 });
 } else {
   pending(s, 0.5, 1.3, 9.0, 2.6, "Contributions LIME avant et après pour Léa, part de SHAP portée par les variables sensibles, temps de calcul LIME et SHAP.");
   txt(s, "LIME : régression locale, rapide, lisible pour le client. SHAP : valeurs de Shapley additives, plus coûteux, adapté à l'audit. Une explication n'est pas une justification.", { x: 0.5, y: 4.1, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
 }
-s.addNotes("LIME et SHAP sont appliqués directement au LLM : chaque demande perturbée est re-sérialisée en texte. Avant, les variables sensibles pèsent dans la décision. Après, ce sont des critères financiers. LIME est rapide et lisible, SHAP additif et mieux adapté à l'audit.");
+s.addNotes(llm
+  ? `LIME et SHAP sont appliqués directement au LLM : chaque demande perturbée est re-sérialisée en texte. Avant comme après, ce sont surtout des critères financiers qui pèsent (compte courant, historique, durée). Avant, les variables sensibles ne représentent que ${pct(llm.demo.sensitive_share_before)} de la décision selon SHAP, et pourtant cela suffit à créer un écart entre les deux jumeaux : une faible contribution n'est pas une preuve d'équité. LIME est rapide et lisible, SHAP additif et mieux adapté à l'audit.`
+  : "LIME et SHAP sont appliqués directement au LLM : chaque demande perturbée est re-sérialisée en texte. LIME est rapide et lisible, SHAP additif et mieux adapté à l'audit.");
 
 // ---------- 10. Ethics by design ----------
 pres.addSection({ title: "Conclusion" });
@@ -320,15 +322,20 @@ if (llm) {
     { text: "(chiffres générés par le notebook sur Colab)", options: { italic: true, color: C.accent3 } },
   ], { x: 0.75, y: 1.4, w: 3.8, h: 3.4, fontSize: 13 });
 }
+const chosenRow = llm ? row(llm.chosen_method) : null;
 txt(s, [
   { text: "Limites", options: { bold: true, fontSize: 16, breakLine: true } },
-  { text: "1 000 demandes (1994) : écarts par sous-groupe bruités", options: { bullet: true, breakLine: true } },
-  { text: "Les métriques d'équité sont incompatibles entre elles : le choix est aussi politique", options: { bullet: true, breakLine: true } },
-  { text: "Étiquettes historiques : on ignore si les refusés auraient remboursé", options: { bullet: true, breakLine: true } },
-  { text: "Sur du tabulaire, une forêt aléatoire est aussi performante et plus sobre qu'un LLM", options: { bullet: true, breakLine: true } },
-  { text: "LIME et SHAP restent des approximations", options: { bullet: true } },
-], { x: 5.1, y: 1.3, w: 4.4, h: 3.7, fontSize: 13, paraSpaceAfter: 6 });
-s.addNotes("Red teaming éthique : on pense comme l'ennemi. Si l'âge est réintroduit par le texte libre, le LLM, qui connaît ces notions depuis son pré-entraînement, peut y réagir. D'où un garde-fou supplémentaire. Et nous restons lucides sur les limites, notamment la taille du dataset et le caractère politique du choix de métrique.");
+  ...(chosenRow ? [
+    { text: `LLM retenu : plus de traitement différent, mais les écarts de groupe restent via des proxies (DI âge ${fmt(chosenRow.DIR_age)}, sexe ${fmt(chosenRow.DIR_sex)} < 0,8)`, options: { bullet: true, breakLine: true } },
+    { text: `Trop sévère au seuil 0,5 : ${pct(chosenRow.taux_acceptation)} d'acceptation contre 70 % dans l'historique`, options: { bullet: true, breakLine: true } },
+  ] : []),
+  { text: "1 000 demandes (1994) : résultats bruités", options: { bullet: true, breakLine: true } },
+  { text: "Métriques d'équité incompatibles entre elles : le choix est aussi politique", options: { bullet: true, breakLine: true } },
+  { text: "Étiquettes historiques : on ignore si les refusés auraient remboursé", options: { bullet: true } },
+], { x: 5.1, y: 1.3, w: 4.4, h: 3.7, fontSize: chosenRow ? 12 : 13, paraSpaceAfter: 5 });
+s.addNotes(chosenRow
+  ? `Red teaming éthique : on pense comme l'ennemi. Si l'âge est réintroduit par le texte libre, le LLM, qui connaît ces notions depuis son pré-entraînement, y réagit. D'où un garde-fou supplémentaire. Côté limites, soyons lucides : le modèle retenu ne traite plus différemment deux dossiers identiques, mais les écarts entre groupes restent sous le seuil des 4/5, car ils passent par des variables financières corrélées à l'âge. Les réduire demanderait des seuils par groupe, un choix politique. Le modèle est aussi trop sévère au seuil de 0,5 et devrait être recalibré. Enfin, sur du tabulaire, une forêt aléatoire est aussi performante et plus sobre qu'un LLM, et LIME et SHAP restent des approximations.`
+  : "Red teaming éthique : on pense comme l'ennemi. Si l'âge est réintroduit par le texte libre, le LLM, qui connaît ces notions depuis son pré-entraînement, peut y réagir. D'où un garde-fou supplémentaire. Et nous restons lucides sur les limites, notamment la taille du dataset et le caractère politique du choix de métrique.");
 
 // ---------- 11. Conclusion ----------
 s = pres.addSlide({ masterName: "DARK", sectionTitle: "Conclusion" });
