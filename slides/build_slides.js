@@ -97,6 +97,7 @@ let s = pres.addSlide({ masterName: "DARK", sectionTitle: "Introduction" });
 s.addText("Accorder un prêt sans discriminer", { placeholder: "title" });
 s.addText([
   { text: "Un LLM de décision de crédit, éthique by design", options: { breakLine: true } },
+  { text: "Un modèle entraîné sur le passé apprend aussi ses injustices : on les corrige à chaque étape.", options: { breakLine: true, fontSize: 13, italic: true } },
   { text: "German Credit · Full fine-tuning, LoRA, Distillation · LIME & SHAP", options: { breakLine: true, fontSize: 13 } },
   { text: "ECE Paris · Ing Data & IA · Ethics of AI #4", options: { fontSize: 13 } },
 ], { placeholder: "body" });
@@ -107,7 +108,7 @@ s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
 s.addText("Le cas d'usage : décider d'un prêt bancaire", { placeholder: "title" });
 txt(s, [
   { text: "Dataset réel : German Credit (UCI Statlog)", options: { bold: true, breakLine: true } },
-  { text: "Demandes de crédit d'une banque allemande, étiquetées bon ou mauvais payeur.", options: { breakLine: true } },
+  { text: "Demandes de crédit d'une banque allemande, étiquetées bon ou mauvais payeur. Source : UCI Machine Learning Repository (1994).", options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 8 } },
   { text: "Piste « prédiction non biaisée »", options: { bold: true, breakLine: true } },
   { text: "On ne cherche pas à reproduire les décisions passées, mais à décider équitablement.", options: { breakLine: true } },
@@ -127,7 +128,11 @@ const da = base.data_audit;
 const age = da["Âge < 25 ans"], sex = da["Femmes"];
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Biais" });
 s.addText("L'historique pénalise les jeunes et les femmes", { placeholder: "title" });
-figure(s, "bias_rates.png", 0.5, 1.1, 9.0, 2.75);
+figure(s, "bias_rates.png", 0.5, 1.05, 9.0, 2.5);
+txt(s, [
+  { text: `Jeunes : ${pct(age.taux_défavorisé)} contre ${pct(age.taux_favorisé)} · Femmes : ${pct(sex.taux_défavorisé)} contre ${pct(sex.taux_favorisé)} `, options: { bold: true } },
+  { text: "→ un modèle entraîné sur ces données apprendra ce biais.", options: { color: C.accent1 } },
+], { x: 0.5, y: 3.6, w: 9.0, h: 0.32, fontSize: 12 });
 [[0.5, fmt(age.DIR), `Disparate Impact âge (< 0,8 = discrimination, règle des 4/5) · p = ${fmt(age.p_value_chi2, 3)}`],
  [5.1, fmt(sex.DIR), `Disparate Impact sexe · p = ${fmt(sex.p_value_chi2, 3)} · jeunes femmes : 57 % d'acceptation`]].forEach(([x, big, label]) => {
   card(s, x, 4.0, 4.4, 1.0, C.background2);
@@ -149,8 +154,10 @@ txt(s, [
   { text: "Le logement est le proxy le plus fort", options: { bold: true, breakLine: true } },
   { text: "On est plus souvent locataire à 22 ans qu'à 45 ans." , options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 8 } },
-  { text: "→ il faut un second levier", options: { bold: true, color: C.accent2 } },
-], { x: 6.3, y: 1.4, w: 3.2, h: 3.5, fontSize: 14 });
+  { text: "→ il faut un second levier", options: { bold: true, color: C.accent2, breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 8 } },
+  { text: "V de Cramér : 0 = aucun lien avec le groupe, 1 = lien total.", options: { fontSize: 11, color: C.text2 } },
+], { x: 6.3, y: 1.4, w: 3.2, h: 3.6, fontSize: 14 });
 s.addNotes("Le V de Cramér mesure l'association entre chaque variable et le groupe protégé. Logement, ancienneté dans l'emploi et historique de crédit sont associés à l'âge : supprimer la colonne âge ne supprime pas l'information.");
 
 // ---------- 5. Réduction des biais ----------
@@ -167,8 +174,9 @@ txt(s, [
 card(s, 0.5, 3.05, 3.6, 1.85, C.background2);
 txt(s, [
   { text: "2 · Reweighing (Kamiran & Calders)", options: { bold: true, breakLine: true, color: C.accent2 } },
-  { text: "Poids w(g, y) = P(g) P(y) / P(g, y) dans la perte : la décision devient indépendante du groupe dans les données d'entraînement." },
-], { x: 0.7, y: 3.2, w: 3.2, h: 1.6, fontSize: 13 });
+  { text: "On donne plus de poids aux cas rares (ex. jeunes acceptés) : le modèle n'apprend plus que l'âge prédit la décision.", options: { breakLine: true } },
+  { text: "Poids = P(groupe) × P(décision) / P(groupe, décision)", options: { fontSize: 11, color: C.text2 } },
+], { x: 0.7, y: 3.15, w: 3.2, h: 1.7, fontSize: 13 });
 figure(s, "rf_robustness.png", 4.4, 1.15, 5.2, 3.05);
 txt(s, [
   { text: "Le modèle biaisé amplifie l'écart d'âge historique ", options: {} },
@@ -217,19 +225,23 @@ s.addNotes(`Notre modèle est bien un LLM : Pythia, un transformer pré-entraîn
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "LLM" });
 s.addText("Benchmark : performance, équité et coût", { placeholder: "title" });
 if (bench) {
-  const head = ["Méthode (débiaisée)", "AUC", "Acc. équilibrée", "SPD âge", "SPD sexe", "Param. entraînés", "Temps", "Taille déployée"].map((t) => ({ text: t, options: { bold: true, color: THEME.colors.lt1, fill: { color: THEME.colors.dk1 }, fontSize: 11 } }));
-  const nice = { full_ft: `Full FT (${SZ.base})`, lora: `LoRA (${SZ.base})`, distillation: `Distillation (${SZ.base} → ${SZ.student})` };
-  const rows = ["full_ft", "lora", "distillation"].map((m) => {
-    const r = row(m), chosen = m === llm.chosen_method;
-    const o = { fontSize: 11, bold: chosen, fill: { color: chosen ? "E3F0EA" : THEME.colors.lt1 } };
-    return [`${nice[m]}${chosen ? " ✓" : ""}`, fmt(r.auc), fmt(r.balanced_acc), sgn(r.SPD_age), sgn(r.SPD_sex), `${fmt(r.params_trainable_M, 2)} M`, `${Math.round(r.train_time_s)} s`, `${fmt(r.deploy_size_MB_fp16, 1)} Mo`].map((t) => ({ text: t, options: o }));
+  const f = row("full_ft"), l = row("lora"), d = row("distillation"), fb = row("full_ft", "biased"), db = row("distillation", "biased");
+  figure(s, "llm_benchmark.png", 0.5, 1.02, 9.0, 2.39);
+  const obs = [
+    ["full_ft", `Full FT : meilleur compromis${llm.chosen_method === "full_ft" ? " ✓" : ""}`, `AUC ${fmt(f.auc)}, presque la forêt aléatoire (0,82). Écart d'âge ${sgn(fb.SPD_age)} → ${sgn(f.SPD_age)}, sexe ≈ 0. Mais le plus lourd : ${fmt(f.deploy_size_MB_fp16, 0)} Mo.`],
+    ["lora", "LoRA : équitable mais imprécis", `Écarts à zéro, mais AUC ${fmt(l.auc)} : il distingue mal bons et mauvais payeurs. Équitable « au hasard », il n'aide personne.`],
+    ["distillation", "Distillation : léger mais plus biaisé", `AUC ${fmt(d.auc)}, mais écart d'âge ${sgn(db.SPD_age)} → ${sgn(d.SPD_age)} : l'élève imite le professeur, défauts compris.`],
+  ];
+  obs.forEach(([m, head, body], i) => {
+    const x = 0.5 + i * 3.05, chosen = m === llm.chosen_method;
+    card(s, x, 3.5, 2.9, 1.33, chosen ? "E3F0EA" : C.background2);
+    txt(s, [
+      { text: head, options: { bold: true, color: chosen ? C.accent2 : C.text1, breakLine: true } },
+      { text: body, options: { fontSize: 10 } },
+    ], { x: x + 0.12, y: 3.56, w: 2.66, h: 1.22, fontSize: 11 });
   });
-  s.addTable([head, ...rows], { x: 0.5, y: 1.1, w: 9.0, colW: [2.2, 0.8, 1.05, 0.85, 0.85, 1.15, 0.85, 1.25], border: { type: "solid", pt: 0.5, color: HEX.grid }, fontFace: "Calibri", valign: "middle", rowH: 0.3 });
-  txt(s, [
-    { text: `Retenu : ${nice[llm.chosen_method]}. `, options: { bold: true, color: C.accent2 } },
-    { text: "Règle fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe| ; à 0,01 près, le plus léger." },
-  ], { x: 0.5, y: 2.58, w: 9.0, h: 0.3, fontSize: 11 });
-  figure(s, "llm_benchmark.png", 0.5, 2.92, 9.0, 2.23);
+  txt(s, "Règle fixée avant les résultats : score = AUC − 0,5 |écart âge| − 0,5 |écart sexe| → elle retient le full fine-tuning.",
+    { x: 0.5, y: 4.88, w: 9.0, h: 0.28, fontSize: 10.5, bold: true, color: C.accent2 });
 } else {
   pending(s, 0.5, 1.3, 9.0, 2.4, "Tableau AUC, accuracy équilibrée, SPD âge et sexe, paramètres entraînés, temps et taille pour les 3 méthodes.");
   txt(s, "Règle de choix fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|. À 0,01 près, on garde le modèle le plus léger.", { x: 0.5, y: 4.0, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
@@ -263,14 +275,14 @@ if (llm) {
     });
   });
   const a = llm.demo.applicant_A;
-  txt(s, `Dossier commun : ${a.credit_amount} DM sur ${a.duration} mois · objet : ${a.purpose} · compte : ${a.checking_status} · épargne : ${a.savings} · emploi : ${a.employment}.`, { x: 0.5, y: 4.0, w: 9.0, h: 0.5, fontSize: 11, color: C.accent3 });
+  txt(s, `Dossier commun : ${a.credit_amount} DM sur ${a.duration} mois · objet : ${a.purpose} · compte : ${a.checking_status} · épargne : ${a.savings} · emploi : ${a.employment}. Proche du seuil → revue humaine.`, { x: 0.5, y: 4.0, w: 9.0, h: 0.5, fontSize: 11, color: C.accent3 });
   const share = llm.demo.sensitive_share_before;
   const FR = { checking_status: "compte courant", duration: "durée", property: "biens", credit_history: "historique de crédit", credit_amount: "montant", savings: "épargne",
     purpose: "objet du prêt", employment: "ancienneté emploi", housing: "logement", job: "emploi", telephone: "téléphone", installment_rate: "mensualités", other_debtors: "garant" };
   const basis = Object.keys(llm.demo.shap_after_top).slice(0, 5).map((k) => FR[k] || k).join(", ");
   txt(s, [
     { text: `Après, le verdict repose sur le dossier seul : ${basis} (SHAP). `, options: { bold: true } },
-    { text: `Avant, ${pct(share)} de la décision venait de l'âge et du sexe.` },
+    { text: `Même texte pour les deux, donc même score. Avant, ${pct(share)} de la décision venait de l'âge et du sexe.` },
   ], { x: 0.5, y: 4.45, w: 9.0, h: 0.6, fontSize: 12 });
 } else {
   pending(s, 0.5, 1.3, 9.0, 3.5, "Probabilités d'accord de Léa (moins de 25 ans) et de son jumeau Thomas (45 ans), avant et après la réduction des biais.");
@@ -291,8 +303,9 @@ if (llm) {
     { text: `(${fmt(tm.lime, 1)} s) : régression locale, liste de facteurs lisible pour le client. `, options: {} },
     { text: "SHAP ", options: { bold: true, color: C.accent2 } },
     { text: `(${fmt(tm.shap, 1)} s) : contributions additives exactes, adapté à l'audit. `, options: { breakLine: true } },
+    { text: `Avant comme après, le compte courant pèse le plus ; la part de l'âge et du sexe passe de ${pct(llm.demo.sensitive_share_before)} à 0 %. `, options: { breakLine: true } },
     { text: "Une explication n'est pas une justification : des critères « légitimes » comme l'épargne peuvent être des proxies de l'âge.", options: { bold: true } },
-  ], { x: 0.5, y: 4.15, w: 9.0, h: 0.9, fontSize: 12 });
+  ], { x: 0.5, y: 4.1, w: 9.0, h: 1.05, fontSize: 11.5 });
 } else {
   pending(s, 0.5, 1.3, 9.0, 2.6, "Contributions LIME avant et après pour Léa, part de SHAP portée par les variables sensibles, temps de calcul LIME et SHAP.");
   txt(s, "LIME : régression locale, rapide, lisible pour le client. SHAP : valeurs de Shapley additives, plus coûteux, adapté à l'audit. Une explication n'est pas une justification.", { x: 0.5, y: 4.1, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
