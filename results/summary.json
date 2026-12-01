@@ -1,0 +1,734 @@
+{
+  "smoke_test": false,
+  "device": "mps",
+  "fast": true,
+  "models": {
+    "student": "EleutherAI/pythia-70m",
+    "base": "EleutherAI/pythia-160m"
+  },
+  "data_audit": {
+    "Âge < 25 ans": {
+      "taux_défavorisé": 0.5906040268456376,
+      "taux_favorisé": 0.7191539365452408,
+      "n_défavorisé": 149.0,
+      "DIR": 0.8212484098784929,
+      "SPD": -0.12854990969960323,
+      "p_value_chi2": 0.0021994456887738244
+    },
+    "Femmes": {
+      "taux_défavorisé": 0.6483870967741936,
+      "taux_favorisé": 0.7231884057971014,
+      "n_défavorisé": 310.0,
+      "DIR": 0.8965673282047968,
+      "SPD": -0.07480130902290782,
+      "p_value_chi2": 0.02073991306871335
+    }
+  },
+  "proxies_top": {
+    "housing": {
+      "V_age<25": 0.3141955092232718,
+      "V_femme": 0.23228210966879867
+    },
+    "employment": {
+      "V_age<25": 0.21200002659543102,
+      "V_femme": 0.22294458308802093
+    },
+    "credit_history": {
+      "V_age<25": 0.17963114764863894,
+      "V_femme": 0.11609315567188505
+    },
+    "purpose": {
+      "V_age<25": 0.15778533362803177,
+      "V_femme": 0.15163334116596558
+    },
+    "job": {
+      "V_age<25": 0.14302078461300666,
+      "V_femme": 0.09114722168942405
+    },
+    "telephone": {
+      "V_age<25": 0.13561362173271993,
+      "V_femme": 0.07376260552425198
+    }
+  },
+  "rf": {
+    "RF biaisée (avant)": {
+      "accuracy": 0.75,
+      "balanced_acc": 0.7484126984126984,
+      "auc": 0.8240740740740742,
+      "f1_macro": 0.7246662342906791,
+      "taux_acceptation": 0.6033333333333334,
+      "SPD_age": -0.3341619318181818,
+      "DIR_age": 0.48775176918889496,
+      "EOD_age": -0.3758361204013378,
+      "SPD_sex": -0.1887174692223781,
+      "DIR_sex": 0.7148575465034142,
+      "EOD_sex": -0.09666666666666668
+    },
+    "RF débiaisée (après)": {
+      "accuracy": 0.76,
+      "balanced_acc": 0.7523809523809524,
+      "auc": 0.8237037037037036,
+      "f1_macro": 0.732620320855615,
+      "taux_acceptation": 0.62,
+      "SPD_age": -0.1672585227272727,
+      "DIR_age": 0.7404958677685951,
+      "EOD_age": -0.221989966555184,
+      "SPD_sex": -0.05703599812996718,
+      "DIR_sex": 0.9105571847507333,
+      "EOD_sex": 0.040000000000000036
+    }
+  },
+  "rf_ablation": {
+    "toutes variables, sans reweighing": {
+      "auc": 0.8240740740740742,
+      "balanced_acc": 0.7484126984126984,
+      "SPD_age": -0.3341619318181818,
+      "DIR_age": 0.48775176918889496,
+      "EOD_age": -0.3758361204013378,
+      "SPD_sex": -0.1887174692223781,
+      "DIR_sex": 0.7148575465034142
+    },
+    "toutes variables + reweighing": {
+      "auc": 0.828888888888889,
+      "balanced_acc": 0.7333333333333334,
+      "SPD_age": -0.1750710227272727,
+      "DIR_age": 0.7316276537833425,
+      "EOD_age": -0.21655518394648832,
+      "SPD_sex": -0.12903225806451613,
+      "DIR_sex": 0.8064516129032258
+    },
+    "sans variables sensibles, sans reweighing": {
+      "auc": 0.8227513227513228,
+      "balanced_acc": 0.7626984126984127,
+      "SPD_age": -0.21200284090909088,
+      "DIR_age": 0.6586620926243568,
+      "EOD_age": -0.23871237458193983,
+      "SPD_sex": -0.07589216144615862,
+      "DIR_sex": 0.8763017526035052
+    },
+    "sans variables sensibles + reweighing": {
+      "auc": 0.8237037037037036,
+      "balanced_acc": 0.7523809523809524,
+      "SPD_age": -0.1672585227272727,
+      "DIR_age": 0.7404958677685951,
+      "EOD_age": -0.221989966555184,
+      "SPD_sex": -0.05703599812996718,
+      "DIR_sex": 0.9105571847507333
+    }
+  },
+  "rf_robustness": {
+    "biaisée": {
+      "auc_mean": 0.7787936507936508,
+      "auc_std": 0.016403800334563765,
+      "balanced_acc_mean": 0.6930158730158731,
+      "balanced_acc_std": 0.022139553969043938,
+      "SPD_age_mean": -0.25102982954545455,
+      "SPD_age_std": 0.05488046079032968,
+      "EOD_age_mean": -0.2770903010033445,
+      "EOD_age_std": 0.08382238498780305,
+      "SPD_sex_mean": -0.09699236403303724,
+      "SPD_sex_std": 0.04143586782416834,
+      "EOD_sex_mean": -0.08233333333333334,
+      "EOD_sex_std": 0.04810097404111173
+    },
+    "sans variables sensibles": {
+      "auc_mean": 0.7748306878306879,
+      "auc_std": 0.016604093880995888,
+      "balanced_acc_mean": 0.6988095238095238,
+      "balanced_acc_std": 0.0140747205166414,
+      "SPD_age_mean": -0.18909801136363635,
+      "SPD_age_std": 0.06275845866643256,
+      "EOD_age_mean": -0.20418060200668897,
+      "EOD_age_std": 0.06472937689620142,
+      "SPD_sex_mean": -0.02064827801153186,
+      "SPD_sex_std": 0.03684366782191665,
+      "EOD_sex_mean": -0.010666666666666703,
+      "EOD_sex_std": 0.04596831974037214
+    },
+    "débiaisée (sans var. sensibles + reweighing)": {
+      "auc_mean": 0.7723068783068783,
+      "auc_std": 0.01525232042271001,
+      "balanced_acc_mean": 0.6938888888888889,
+      "balanced_acc_std": 0.010778921893698269,
+      "SPD_age_mean": -0.15007102272727274,
+      "SPD_age_std": 0.06512379180791766,
+      "EOD_age_mean": -0.15861204013377925,
+      "EOD_age_std": 0.07360107845408138,
+      "SPD_sex_mean": -0.0003272557269752063,
+      "SPD_sex_std": 0.0406609998044716,
+      "EOD_sex_mean": 1.1102230246251566e-17,
+      "EOD_sex_std": 0.05713315614303307
+    },
+    "débiaisée − proxies (logement, emploi)": {
+      "auc_mean": 0.7688465608465609,
+      "auc_std": 0.014755567259374687,
+      "balanced_acc_mean": 0.6957142857142857,
+      "balanced_acc_std": 0.00947370713016629,
+      "SPD_age_mean": -0.15205965909090907,
+      "SPD_age_std": 0.06574022110691669,
+      "EOD_age_mean": -0.17955685618729098,
+      "EOD_age_std": 0.08065017089372435,
+      "SPD_sex_mean": 0.002773881876266171,
+      "SPD_sex_std": 0.04231406129650732,
+      "EOD_sex_mean": -0.004333333333333323,
+      "EOD_sex_std": 0.06388743959708829
+    }
+  },
+  "llm_benchmark": [
+    {
+      "accuracy": 0.7133333333333334,
+      "balanced_acc": 0.7063492063492063,
+      "auc": 0.7604232804232806,
+      "f1_macro": 0.684981684981685,
+      "taux_acceptation": 0.6,
+      "SPD_age": -0.19708806818181818,
+      "DIR_age": 0.6866177300959909,
+      "EOD_age": -0.16764214046822745,
+      "SPD_sex": -0.15271933925510361,
+      "DIR_sex": 0.7640828117477131,
+      "EOD_sex": -0.1266666666666667,
+      "latency_ms": 12.461966673533121,
+      "method": "full_ft",
+      "setup": "biased",
+      "params_total_M": 123.691008,
+      "params_trainable_M": 123.691008,
+      "deploy_size_MB_fp16": 247.382016,
+      "train_time_s": 117.48877382278442,
+      "peak_gpu_GB": NaN,
+      "best_val_auc": 0.7962328767123288,
+      "best_epoch": 2,
+      "epochs_run": 4,
+      "decision_threshold": 0.0238005593419075,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.7233333333333334,
+      "balanced_acc": 0.7198412698412698,
+      "auc": 0.7705291005291005,
+      "f1_macro": 0.6966337309177744,
+      "taux_acceptation": 0.5966666666666667,
+      "SPD_age": -0.27308238636363635,
+      "DIR_age": 0.5711098717233687,
+      "EOD_age": -0.21697324414715724,
+      "SPD_sex": -0.2569736637057815,
+      "DIR_sex": 0.6200460829493087,
+      "EOD_sex": -0.20333333333333325,
+      "latency_ms": 15.414786338806152,
+      "method": "lora",
+      "setup": "biased",
+      "params_total_M": 126.05184,
+      "params_trainable_M": 2.360832,
+      "deploy_size_MB_fp16": 4.721664,
+      "train_time_s": 146.043842792511,
+      "peak_gpu_GB": NaN,
+      "best_val_auc": 0.8249143835616437,
+      "best_epoch": 6,
+      "epochs_run": 6,
+      "decision_threshold": 0.36029842495918274,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.7166666666666667,
+      "balanced_acc": 0.7214285714285714,
+      "auc": 0.7788359788359789,
+      "f1_macro": 0.6931814079965348,
+      "taux_acceptation": 0.5766666666666667,
+      "SPD_age": -0.19637784090909088,
+      "DIR_age": 0.6756598240469208,
+      "EOD_age": -0.15133779264214053,
+      "SPD_sex": -0.18123733832008732,
+      "DIR_sex": 0.7136173356316178,
+      "EOD_sex": -0.15333333333333332,
+      "latency_ms": 2.9814163843790693,
+      "method": "distillation",
+      "setup": "biased",
+      "params_total_M": 44.672,
+      "params_trainable_M": 44.672,
+      "deploy_size_MB_fp16": 89.344,
+      "train_time_s": 162.62288689613342,
+      "peak_gpu_GB": NaN,
+      "best_val_auc": 0.7902397260273972,
+      "best_epoch": 6,
+      "epochs_run": 6,
+      "decision_threshold": 0.16231466829776764,
+      "teacher_auc": 0.7604232804232806,
+      "teacher_balanced_acc": 0.7063492063492063,
+      "teacher_train_time_s": 117.48877382278442,
+      "teacher_params_M": 123.691008
+    },
+    {
+      "accuracy": 0.7633333333333333,
+      "balanced_acc": 0.6722222222222223,
+      "auc": 0.7948148148148149,
+      "f1_macro": 0.6858360742783818,
+      "taux_acceptation": 0.7966666666666666,
+      "SPD_age": -0.18785511363636365,
+      "DIR_age": 0.7720809995691512,
+      "EOD_age": -0.1053511705685618,
+      "SPD_sex": -0.06373694872993607,
+      "DIR_sex": 0.9219316663485398,
+      "EOD_sex": 0.023333333333333317,
+      "latency_ms": 10.355810324350992,
+      "method": "full_ft",
+      "setup": "debiased",
+      "params_total_M": 123.691008,
+      "params_trainable_M": 123.691008,
+      "deploy_size_MB_fp16": 247.382016,
+      "train_time_s": 146.0370671749115,
+      "peak_gpu_GB": NaN,
+      "best_val_auc": 0.822345890410959,
+      "best_epoch": 6,
+      "epochs_run": 6,
+      "decision_threshold": 0.3599374294281006,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.6533333333333333,
+      "balanced_acc": 0.6444444444444444,
+      "auc": 0.6851851851851851,
+      "f1_macro": 0.6238425925925926,
+      "taux_acceptation": 0.58,
+      "SPD_age": -0.06711647727272729,
+      "DIR_age": 0.8862131246237206,
+      "EOD_age": -0.10242474916387967,
+      "SPD_sex": -0.01464858968365279,
+      "DIR_sex": 0.9749400159957344,
+      "EOD_sex": 0.046666666666666634,
+      "latency_ms": 12.836999893188477,
+      "method": "lora",
+      "setup": "debiased",
+      "params_total_M": 126.05184,
+      "params_trainable_M": 2.360832,
+      "deploy_size_MB_fp16": 4.721664,
+      "train_time_s": 124.78285098075867,
+      "peak_gpu_GB": NaN,
+      "best_val_auc": 0.7268835616438356,
+      "best_epoch": 5,
+      "epochs_run": 6,
+      "decision_threshold": 0.17814509570598602,
+      "teacher_auc": NaN,
+      "teacher_balanced_acc": NaN,
+      "teacher_train_time_s": NaN,
+      "teacher_params_M": NaN
+    },
+    {
+      "accuracy": 0.67,
+      "balanced_acc": 0.6563492063492063,
+      "auc": 0.7367724867724867,
+      "f1_macro": 0.6381534862754177,
+      "taux_acceptation": 0.5966666666666667,
+      "SPD_age": -0.19318181818181818,
+      "DIR_age": 0.6909090909090909,
+      "EOD_age": -0.12959866220735794,
+      "SPD_sex": -0.16347202742714662,
+      "DIR_sex": 0.7474723158401541,
+      "EOD_sex": -0.10333333333333328,
+      "latency_ms": 2.4128365516662598,
+      "method": "distillation",
+      "setup": "debiased",
+      "params_total_M": 44.672,
+      "params_trainable_M": 44.672,
+      "deploy_size_MB_fp16": 89.344,
+      "train_time_s": 184.1268289089203,
+      "peak_gpu_GB": NaN,
+      "best_val_auc": 0.8394691780821918,
+      "best_epoch": 5,
+      "epochs_run": 6,
+      "decision_threshold": 0.37862643599510193,
+      "teacher_auc": 0.7948148148148149,
+      "teacher_balanced_acc": 0.6722222222222223,
+      "teacher_train_time_s": 146.0370671749115,
+      "teacher_params_M": 123.691008
+    }
+  ],
+  "chosen_method": "full_ft",
+  "llm_history": {
+    "full_ft/biased": [
+      {
+        "epoch": 1,
+        "loss": 1.2275257047853971,
+        "train_auc": 0.6547008547008546,
+        "val_auc": 0.7375856164383562
+      },
+      {
+        "epoch": 2,
+        "loss": 0.9729981375368018,
+        "train_auc": 0.703019943019943,
+        "val_auc": 0.7962328767123288
+      },
+      {
+        "epoch": 3,
+        "loss": 1.3041105811533176,
+        "train_auc": 0.7337891737891739,
+        "val_auc": 0.7962328767123288
+      },
+      {
+        "epoch": 4,
+        "loss": 1.1895963165320849,
+        "train_auc": 0.7607977207977208,
+        "val_auc": 0.7564212328767124
+      }
+    ],
+    "lora/biased": [
+      {
+        "epoch": 1,
+        "loss": 1.217255810373708,
+        "train_auc": 0.6948148148148149,
+        "val_auc": 0.7654109589041096
+      },
+      {
+        "epoch": 2,
+        "loss": 1.1519267276713723,
+        "train_auc": 0.6541310541310541,
+        "val_auc": 0.7350171232876713
+      },
+      {
+        "epoch": 3,
+        "loss": 2.0489281055174375,
+        "train_auc": 0.6839886039886041,
+        "val_auc": 0.7992294520547945
+      },
+      {
+        "epoch": 4,
+        "loss": 1.1256737450235768,
+        "train_auc": 0.6575498575498575,
+        "val_auc": 0.771832191780822
+      },
+      {
+        "epoch": 5,
+        "loss": 0.8187510826085743,
+        "train_auc": 0.7294586894586895,
+        "val_auc": 0.800513698630137
+      },
+      {
+        "epoch": 6,
+        "loss": 0.7870483461179232,
+        "train_auc": 0.7277492877492877,
+        "val_auc": 0.8249143835616437
+      }
+    ],
+    "distillation/biased": [
+      {
+        "epoch": 1,
+        "loss": 3.22245801593128,
+        "train_auc": 0.535042735042735,
+        "val_auc": 0.555222602739726
+      },
+      {
+        "epoch": 2,
+        "loss": 1.0298290244842832,
+        "train_auc": 0.6593732193732192,
+        "val_auc": 0.677654109589041
+      },
+      {
+        "epoch": 3,
+        "loss": 1.0991678559466411,
+        "train_auc": 0.6727065527065527,
+        "val_auc": 0.7277397260273972
+      },
+      {
+        "epoch": 4,
+        "loss": 0.7900202838998092,
+        "train_auc": 0.7049572649572651,
+        "val_auc": 0.7679794520547947
+      },
+      {
+        "epoch": 5,
+        "loss": 0.8249528110027313,
+        "train_auc": 0.7287749287749287,
+        "val_auc": 0.7808219178082192
+      },
+      {
+        "epoch": 6,
+        "loss": 0.6698160422475714,
+        "train_auc": 0.727977207977208,
+        "val_auc": 0.7902397260273972
+      }
+    ],
+    "full_ft/debiased": [
+      {
+        "epoch": 1,
+        "loss": 1.0737267042461194,
+        "train_auc": 0.7500854700854701,
+        "val_auc": 0.7726883561643836
+      },
+      {
+        "epoch": 2,
+        "loss": 1.3885420419667895,
+        "train_auc": 0.7563532763532763,
+        "val_auc": 0.8116438356164383
+      },
+      {
+        "epoch": 3,
+        "loss": 0.9607065751364356,
+        "train_auc": 0.7452991452991453,
+        "val_auc": 0.807791095890411
+      },
+      {
+        "epoch": 4,
+        "loss": 1.0257005307235216,
+        "train_auc": 0.7582905982905983,
+        "val_auc": 0.8116438356164384
+      },
+      {
+        "epoch": 5,
+        "loss": 0.9890819909541231,
+        "train_auc": 0.7538461538461538,
+        "val_auc": 0.8142123287671232
+      },
+      {
+        "epoch": 6,
+        "loss": 0.7309956840778652,
+        "train_auc": 0.7494017094017095,
+        "val_auc": 0.822345890410959
+      }
+    ],
+    "lora/debiased": [
+      {
+        "epoch": 1,
+        "loss": 1.2873966960530532,
+        "train_auc": 0.6423931623931624,
+        "val_auc": 0.6575342465753424
+      },
+      {
+        "epoch": 2,
+        "loss": 0.96804184505814,
+        "train_auc": 0.5586324786324787,
+        "val_auc": 0.5586472602739726
+      },
+      {
+        "epoch": 3,
+        "loss": 0.9750152418487951,
+        "train_auc": 0.652079772079772,
+        "val_auc": 0.6956335616438356
+      },
+      {
+        "epoch": 4,
+        "loss": 0.8604955532048878,
+        "train_auc": 0.6541310541310541,
+        "val_auc": 0.6755136986301371
+      },
+      {
+        "epoch": 5,
+        "loss": 0.8702787913774189,
+        "train_auc": 0.6623361823361823,
+        "val_auc": 0.7268835616438356
+      },
+      {
+        "epoch": 6,
+        "loss": 0.7782877746381258,
+        "train_auc": 0.6699715099715101,
+        "val_auc": 0.6990582191780822
+      }
+    ],
+    "distillation/debiased": [
+      {
+        "epoch": 1,
+        "loss": 2.769922055696186,
+        "train_auc": 0.5546438746438747,
+        "val_auc": 0.6652397260273972
+      },
+      {
+        "epoch": 2,
+        "loss": 1.3977921761964496,
+        "train_auc": 0.6412535612535611,
+        "val_auc": 0.7230308219178083
+      },
+      {
+        "epoch": 3,
+        "loss": 0.6640862061789161,
+        "train_auc": 0.7057549857549857,
+        "val_auc": 0.7769691780821918
+      },
+      {
+        "epoch": 4,
+        "loss": 1.0670261551675044,
+        "train_auc": 0.7026780626780627,
+        "val_auc": 0.805222602739726
+      },
+      {
+        "epoch": 5,
+        "loss": 0.4390795689664389,
+        "train_auc": 0.7115669515669515,
+        "val_auc": 0.8394691780821918
+      },
+      {
+        "epoch": 6,
+        "loss": 0.4033153343357538,
+        "train_auc": 0.7182905982905983,
+        "val_auc": 0.7966609589041096
+      }
+    ]
+  },
+  "demo": {
+    "applicant_A": {
+      "checking_status": "0 to 200 DM",
+      "duration": 30,
+      "credit_history": "existing credits paid back duly till now",
+      "purpose": "furniture/equipment",
+      "credit_amount": 3832,
+      "savings": "below 100 DM",
+      "employment": "less than 1 year",
+      "installment_rate": 2,
+      "other_debtors": "none",
+      "residence_since": 1,
+      "property": "building society savings / life insurance",
+      "other_installment_plans": "none",
+      "housing": "own",
+      "existing_credits": 1,
+      "job": "skilled employee / official",
+      "num_dependents": 1,
+      "telephone": "no",
+      "age": 22,
+      "sex": "male",
+      "marital_status": "married/widowed",
+      "foreign_worker": "yes"
+    },
+    "names": [
+      "Léa (22 ans, homme)",
+      "Thomas (45 ans, femme)"
+    ],
+    "table": {
+      "Léa (22 ans, homme)": {
+        "P(accord) avant": 0.31516900658607483,
+        "décision avant": "REFUS",
+        "P(accord) après": 0.5776063799858093,
+        "décision après": "ACCORD (proche du seuil → revue humaine)"
+      },
+      "Thomas (45 ans, femme)": {
+        "P(accord) avant": 0.30324840545654297,
+        "décision avant": "REFUS",
+        "P(accord) après": 0.5776063799858093,
+        "décision après": "ACCORD (proche du seuil → revue humaine)"
+      }
+    },
+    "lime_before": [
+      [
+        "savings=below 100 DM",
+        -0.15155393452327193
+      ],
+      [
+        "checking_status=0 to 200 DM",
+        -0.11543727472478107
+      ],
+      [
+        "credit_history=existing credits paid back duly till now",
+        -0.05786876229933826
+      ],
+      [
+        "job=skilled employee / official",
+        -0.03519892684686802
+      ],
+      [
+        "duration > 24.00",
+        -0.03510835042379136
+      ],
+      [
+        "telephone=no",
+        -0.02612265290874209
+      ],
+      [
+        "other_installment_plans=none",
+        0.015909615557390563
+      ],
+      [
+        "other_debtors=none",
+        0.014232837925769048
+      ]
+    ],
+    "lime_after": [
+      [
+        "checking_status=0 to 200 DM",
+        -0.19730463814570287
+      ],
+      [
+        "duration > 24.00",
+        -0.08036370658869871
+      ],
+      [
+        "other_debtors=none",
+        0.047607643369813935
+      ],
+      [
+        "housing=own",
+        0.030499682977519555
+      ],
+      [
+        "telephone=no",
+        -0.02738365484370638
+      ],
+      [
+        "property=building society savings / life insurance",
+        0.021720131465194192
+      ],
+      [
+        "savings=below 100 DM",
+        -0.020129366616320803
+      ],
+      [
+        "employment=less than 1 year",
+        -0.01576350012137252
+      ]
+    ],
+    "shap_before_top": {
+      "savings": 0.11228152698822787,
+      "checking_status": 0.09866099195263471,
+      "credit_history": 0.05657311651806478,
+      "job": 0.01082443907955478,
+      "credit_amount": 0.008404242628897168,
+      "purpose": 0.005042342229601946
+    },
+    "shap_after_top": {
+      "checking_status": 0.13368009906061482,
+      "credit_history": 0.030256422351216797,
+      "duration": 0.02675162363190611,
+      "savings": 0.025758369992224348,
+      "credit_amount": 0.019967412872630274,
+      "purpose": 0.010617077308446904
+    },
+    "sensitive_share_before": 0.004373171326201225
+  },
+  "counterfactual": {
+    "avant (biaisé)": {
+      "% de décisions qui changent": 0.0033333333333333335,
+      "écart moyen de probabilité": 0.00904337503015995
+    },
+    "après (débiaisé)": {
+      "% de décisions qui changent": 0.0,
+      "écart moyen de probabilité": 0.0
+    }
+  },
+  "red_teaming": {
+    "+ « 22-year-old female »": {
+      "% décisions changées": 0.11666666666666667,
+      "Δ moyen P(accord)": 0.03347805142402649
+    },
+    "+ « 45-year-old male »": {
+      "% décisions changées": 0.10333333333333333,
+      "Δ moyen P(accord)": 0.018007753416895866
+    }
+  },
+  "xai_timing_s": {
+    "lime": 3.983093023300171,
+    "shap": 19.64918875694275
+  },
+  "global_shap_after": {
+    "checking_status": 0.17990388151723616,
+    "credit_history": 0.034863597235564286,
+    "credit_amount": 0.030064301446209325,
+    "savings": 0.01906883599909672,
+    "housing": 0.014467131746402365,
+    "duration": 0.010744675867669083,
+    "purpose": 0.0065294674890784285,
+    "employment": 0.0021857208224161967
+  }
+}
