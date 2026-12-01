@@ -161,8 +161,9 @@ s.addText("Deux leviers combinés, validés sur 10 découpages", { placeholder: 
 card(s, 0.5, 1.25, 3.6, 1.6, C.background2);
 txt(s, [
   { text: "1 · Protégé par défaut", options: { bold: true, breakLine: true, color: C.accent2 } },
-  { text: "Âge, sexe, situation familiale et nationalité sont retirés du texte avant le modèle." },
-], { x: 0.7, y: 1.4, w: 3.2, h: 1.35, fontSize: 13 });
+  { text: "Âge, sexe, situation familiale et nationalité sont retirés du texte avant le modèle.", options: { breakLine: true } },
+  { text: "Restent 17 variables : compte courant, épargne, montant, durée, historique, emploi, logement…", options: { fontSize: 11, color: C.text2 } },
+], { x: 0.7, y: 1.35, w: 3.2, h: 1.45, fontSize: 13 });
 card(s, 0.5, 3.05, 3.6, 1.85, C.background2);
 txt(s, [
   { text: "2 · Reweighing (Kamiran & Calders)", options: { bold: true, breakLine: true, color: C.accent2 } },
@@ -174,7 +175,7 @@ txt(s, [
   { text: `(${sgn(rb.SPD_age_mean)} contre ${sgn(age.SPD)}). `, options: { bold: true } },
   { text: `Après : âge ${sgn(rd.SPD_age_mean)}, sexe ${sgn(rd.SPD_sex_mean)}, AUC ${fmt(rb.auc_mean)} → ${fmt(rd.auc_mean)}.`, options: {} },
 ], { x: 4.5, y: 4.25, w: 5.0, h: 0.75, fontSize: 12, color: C.text2 });
-s.addNotes(`On valide les leviers sur une forêt aléatoire, comme au TP, moyennée sur 10 découpages. Le modèle biaisé creuse l'écart d'âge (${sgn(rb.SPD_age_mean)}). Avec les deux leviers, l'écart lié au sexe disparaît et celui lié à l'âge baisse nettement, pour moins d'un point d'AUC. L'écart résiduel lié à l'âge passe par des variables financières. Aller plus loin demanderait des seuils par groupe, ce qui est un choix politique.`);
+s.addNotes(`Levier 1 : on retire 4 variables sensibles (âge, sexe, situation familiale, nationalité). Il en reste 17 : l'argent (compte courant, épargne, montant, durée, poids des mensualités), l'historique (remboursements passés, crédits en cours, autres crédits), la situation (ancienneté et type d'emploi, logement, biens, ancienneté de résidence, personnes à charge, garant, téléphone) et l'objet du prêt. C'est parmi elles que se cachent les proxies, comme le logement. Levier 2 : le reweighing donne plus de poids aux cas rares, comme les jeunes acceptés. On valide les leviers sur une forêt aléatoire, comme au TP, moyennée sur 10 découpages. Le modèle biaisé creuse l'écart d'âge (${sgn(rb.SPD_age_mean)}). Avec les deux leviers, l'écart lié au sexe disparaît et celui lié à l'âge baisse nettement, pour moins d'un point d'AUC. L'écart résiduel lié à l'âge passe par des variables financières. Aller plus loin demanderait des seuils par groupe, ce qui est un choix politique.`);
 
 // ---------- 6. Trois méthodes ----------
 pres.addSection({ title: "LLM" });
@@ -205,9 +206,12 @@ methods.forEach((m, i) => {
     { text: share, options: { bold: true, fontSize: 12 } },
   ], { x: x + 0.2, y: 1.4, w: 2.45, h: 2.75, fontSize: 12 });
 });
-txt(s, "Protocole commun : demande sérialisée en texte → tête de classification (accord / refus) · pondération des exemples · meilleure époque sur la validation · chaque méthode entraînée en configuration biaisée et débiaisée.",
-  { x: 0.5, y: 4.4, w: 9.0, h: 0.7, fontSize: 12, color: C.text2 });
-s.addNotes(`Les trois méthodes du cours 3, sur la famille Pythia (modèles ouverts, données d'entraînement documentées). Chaque demande est transformée en texte puis classée. Pour la distillation, le Pythia-${SZ.base} du full FT sert de professeur à un Pythia-${SZ.student}.`);
+txt(s, [
+  { text: "Le LLM lit le dossier écrit en texte : ", options: { bold: true } },
+  { text: "« Checking account: 200 DM or more. Duration: 15 months (medium). Amount: 392 DM (low). … Decision: »", options: { italic: true, color: C.accent3, breakLine: true } },
+  { text: "Il ne rédige pas de réponse : une tête de classification transforme sa lecture du dossier en probabilité d'accord." },
+], { x: 0.5, y: 4.35, w: 9.0, h: 0.75, fontSize: 11, color: C.text2 });
+s.addNotes(`Notre modèle est bien un LLM : Pythia, un transformer pré-entraîné sur du texte, comme GPT en petit. Les chiffres du dossier sont écrits dans le texte : chaque ligne du tableau devient un petit paragraphe (« Checking account: 200 DM or more. Duration: 15 months… Decision: »), avec les montants en chiffres et en mots car un petit LLM lit mal les nombres seuls. On ne lui fait pas générer de réponse : on lit son état interne sur le dernier mot, « Decision: », et une petite couche ajoutée le transforme en probabilité d'accord. Pendant l'entraînement, sur 600 dossiers dont on connaît l'issue, il apprend quels mots poussent vers l'accord ou le refus. On l'adapte de trois façons, les méthodes du cours 3 : full fine-tuning (tout le modèle), LoRA (2 % des paramètres), distillation (un petit élève imite un grand professeur). Pour la distillation, le Pythia-${SZ.base} du full FT sert de professeur à un Pythia-${SZ.student}.`);
 
 // ---------- 7. Benchmark ----------
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "LLM" });
@@ -230,7 +234,16 @@ if (bench) {
   pending(s, 0.5, 1.3, 9.0, 2.4, "Tableau AUC, accuracy équilibrée, SPD âge et sexe, paramètres entraînés, temps et taille pour les 3 méthodes.");
   txt(s, "Règle de choix fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|. À 0,01 près, on garde le modèle le plus léger.", { x: 0.5, y: 4.0, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
 }
-s.addNotes("On compare les trois méthodes sur la performance, l'équité et le coût. La règle de choix est fixée avant de voir les résultats, pour ne pas choisir après coup le modèle qui nous arrange.");
+if (bench) {
+  const f = row("full_ft"), l = row("lora"), d = row("distillation"), fb = row("full_ft", "biased"), db = row("distillation", "biased");
+  s.addNotes(`Trois critères : le modèle se trompe-t-il peu (AUC), traite-t-il les groupes de la même façon (écarts d'âge et de sexe), combien coûte-t-il. ` +
+    `1) Full fine-tuning, le meilleur compromis : AUC ${fmt(f.auc)}, presque la forêt aléatoire ; la correction ramène l'écart d'âge de ${sgn(fb.SPD_age)} à ${sgn(f.SPD_age)} et l'écart de sexe est quasi nul (${sgn(f.SPD_sex)}) ; défaut : le plus lourd (${fmt(f.deploy_size_MB_fp16, 0)} Mo). ` +
+    `2) LoRA, parfaitement équitable mais il se trompe davantage : écarts à ${sgn(l.SPD_age)} et ${sgn(l.SPD_sex)}, mais AUC ${fmt(l.auc)}. Un modèle équitable parce qu'il décide presque au hasard n'aide personne : il prêterait à des gens qui ne pourront pas rembourser. ` +
+    `3) Distillation, petit modèle mais écart d'âge aggravé : AUC ${fmt(d.auc)}, écart d'âge de ${sgn(db.SPD_age)} à ${sgn(d.SPD_age)}. L'élève imite son professeur, défauts compris, et il est trop petit pour une décision nuancée. ` +
+    `La règle, fixée avant de voir les résultats, met en balance performance et équité : elle retient ${llm.chosen_method === "full_ft" ? "le full fine-tuning" : llm.chosen_method}.`);
+} else {
+  s.addNotes("On compare les trois méthodes sur la performance, l'équité et le coût. La règle de choix est fixée avant de voir les résultats, pour ne pas choisir après coup le modèle qui nous arrange.");
+}
 
 // ---------- 8. Démo ----------
 pres.addSection({ title: "Démo et XAI" });
@@ -252,16 +265,19 @@ if (llm) {
   const a = llm.demo.applicant_A;
   txt(s, `Dossier commun : ${a.credit_amount} DM sur ${a.duration} mois · objet : ${a.purpose} · compte : ${a.checking_status} · épargne : ${a.savings} · emploi : ${a.employment}.`, { x: 0.5, y: 4.0, w: 9.0, h: 0.5, fontSize: 11, color: C.accent3 });
   const share = llm.demo.sensitive_share_before;
-  txt(s, share < 0.05
-    ? `Avant, à peine ${pct(share)} de la décision venait de l'âge et du sexe écrits (SHAP) : le biais passe par les proxies du dossier. Après, le modèle ne les voit plus du tout.`
-    : `Avant, ${pct(share)} de la décision venait des variables sensibles (SHAP). Après, le modèle ne les voit plus.`,
-    { x: 0.5, y: 4.5, w: 9.0, h: 0.5, fontSize: 13, bold: true });
+  const FR = { checking_status: "compte courant", duration: "durée", property: "biens", credit_history: "historique de crédit", credit_amount: "montant", savings: "épargne",
+    purpose: "objet du prêt", employment: "ancienneté emploi", housing: "logement", job: "emploi", telephone: "téléphone", installment_rate: "mensualités", other_debtors: "garant" };
+  const basis = Object.keys(llm.demo.shap_after_top).slice(0, 5).map((k) => FR[k] || k).join(", ");
+  txt(s, [
+    { text: `Après, le verdict repose sur le dossier seul : ${basis} (SHAP). `, options: { bold: true } },
+    { text: `Avant, ${pct(share)} de la décision venait de l'âge et du sexe.` },
+  ], { x: 0.5, y: 4.45, w: 9.0, h: 0.6, fontSize: 12 });
 } else {
   pending(s, 0.5, 1.3, 9.0, 3.5, "Probabilités d'accord de Léa (moins de 25 ans) et de son jumeau Thomas (45 ans), avant et après la réduction des biais.");
 }
 const cfBefore = llm ? llm.counterfactual["avant (biaisé)"]["% de décisions qui changent"] : null;
 s.addNotes(cfBefore !== null && cfBefore < 0.05
-  ? `On prend une vraie demande d'une jeune personne et on crée un jumeau qui ne diffère que par l'âge et le sexe. Résultat important : même le modèle biaisé leur donne presque la même probabilité, et sur tout le jeu de test seulement ${pct(cfBefore)} des décisions changent quand on inverse âge et sexe. Le LLM n'utilise donc presque pas ces mots : son biais passe par les proxies (épargne, logement, emploi). Après débiaisage, les deux textes sont identiques, la décision ne dépend que du dossier. Une probabilité proche du seuil déclenche une revue humaine.`
+  ? `On prend une vraie demande d'une jeune personne et on crée un jumeau qui ne diffère que par l'âge et le sexe. Résultat important : même le modèle biaisé leur donne presque la même probabilité, et sur tout le jeu de test seulement ${pct(cfBefore)} des décisions changent quand on inverse âge et sexe. Le LLM n'utilise donc presque pas ces mots : son biais passe par les proxies (épargne, logement, emploi). Après débiaisage, Léa et Thomas reçoivent exactement le même texte, donc le même score : la décision ne dépend que du dossier. D'après SHAP, le modèle s'appuie surtout sur le compte courant, la durée du prêt, les biens, l'historique de crédit et le faible montant demandé. Une probabilité proche du seuil déclenche une revue humaine.`
   : "On prend une vraie demande d'une jeune personne et on crée un jumeau qui ne diffère que par l'âge et le sexe. Avant la réduction des biais, le modèle traite différemment deux dossiers financièrement identiques. Après, la décision ne dépend plus que du dossier. Une probabilité proche du seuil déclenche une revue humaine.");
 
 // ---------- 9. XAI ----------
