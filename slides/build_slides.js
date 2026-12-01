@@ -12,6 +12,12 @@ const cpu = readJSON(path.join(ROOT, "results/summary_cpu.json"));
 const llmPath = process.env.SUMMARY || path.join(ROOT, "results/summary.json");
 let llm = fs.existsSync(llmPath) ? readJSON(llmPath) : null;
 if (llm && llm.smoke_test && !process.env.ALLOW_SMOKE) llm = null; // jamais de résultats factices dans le rendu
+const base = llm && llm.data_audit ? llm : cpu; // données et forêt aléatoire : dernier run complet si disponible
+const FIG = (name) => path.join(ROOT, "figures", name);
+const { imageSize } = (() => {
+  // Taille d'un PNG (largeur, hauteur) lue dans son en-tête, pour garder les proportions.
+  return { imageSize: (file) => { const b = fs.readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; } };
+})();
 const OUT = process.env.OUT || path.join(__dirname, "presentation.pptx");
 
 const THEME = {
@@ -70,6 +76,14 @@ function pending(slide, x, y, w, h, what) {
     { text: `${what}\nExécuter projet_ethique_ia.ipynb (Colab GPU ou Mac Apple Silicon), placer results/summary.json dans le repo, puis « node slides/build_slides.js ».`, options: { fontSize: 12, color: C.accent3, align: "center" } },
   ], { x: x + 0.3, y: y + 0.25, w: w - 0.6, h: h - 0.5, valign: "middle", align: "center" });
 }
+// Image du notebook, ajustée dans la boîte (x, y, w, h) sans déformation, centrée.
+function figure(slide, name, x, y, w, h) {
+  const file = FIG(name);
+  if (!fs.existsSync(file)) { pending(slide, x, y, w, h, `Figure ${name} absente : exécuter le notebook.`); return; }
+  const { w: pw, h: ph } = imageSize(file), r = Math.min(w / pw, h / ph);
+  const iw = pw * r, ih = ph * r;
+  slide.addImage({ path: file, x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih });
+}
 const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt", titleFontFace: "+mn-lt", legendFontFace: "+mn-lt" };
 const quietAxes = () => ({
   catAxisLabelColor: HEX.ink, valAxisLabelColor: HEX.mute, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10,
@@ -109,34 +123,25 @@ s.addNotes("1 000 demandes, 20 attributs d'origine. L'attribut personal_status m
 
 // ---------- 3. Biais dans les données ----------
 pres.addSection({ title: "Biais" });
-const da = cpu.data_audit;
+const da = base.data_audit;
 const age = da["Âge < 25 ans"], sex = da["Femmes"];
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Biais" });
 s.addText("L'historique pénalise les jeunes et les femmes", { placeholder: "title" });
-s.addChart(pres.charts.BAR, [{ name: "Taux d'acceptation", labels: ["≥ 25 ans", "< 25 ans", "Hommes", "Femmes"], values: [age.taux_favorisé, age.taux_défavorisé, sex.taux_favorisé, sex.taux_défavorisé] }], {
-  x: 0.4, y: 1.2, w: 5.4, h: 3.8, barDir: "col", chartColors: [HEX.slate, HEX.red, HEX.slate, HEX.red],
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0%", valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0%",
-  showLegend: false, showTitle: true, title: "Taux d'acceptation historique", titleFontSize: 12, titleColor: HEX.ink, ...quietAxes(),
+figure(s, "bias_rates.png", 0.5, 1.1, 9.0, 2.75);
+[[0.5, fmt(age.DIR), `Disparate Impact âge (< 0,8 = discrimination, règle des 4/5) · p = ${fmt(age.p_value_chi2, 3)}`],
+ [5.1, fmt(sex.DIR), `Disparate Impact sexe · p = ${fmt(sex.p_value_chi2, 3)} · jeunes femmes : 57 % d'acceptation`]].forEach(([x, big, label]) => {
+  card(s, x, 4.0, 4.4, 1.0, C.background2);
+  txt(s, big, { x: x + 0.2, y: 4.05, w: 1.2, h: 0.9, fontSize: 30, bold: true, color: C.accent1, fontFace: THEME.headFontFace, valign: "middle" });
+  txt(s, label, { x: x + 1.45, y: 4.05, w: 2.8, h: 0.9, fontSize: 11, color: C.text2, valign: "middle" });
 });
-card(s, 6.1, 1.3, 3.4, 1.65, C.background2);
-stat(s, 6.35, 1.3, 3.0, fmt(age.DIR), `Disparate Impact âge (< 0,8 = discrimination, règle des 4/5) · p = ${fmt(age.p_value_chi2, 3)}`);
-card(s, 6.1, 3.15, 3.4, 1.65, C.background2);
-stat(s, 6.35, 3.15, 3.0, fmt(sex.DIR), `Disparate Impact sexe · p = ${fmt(sex.p_value_chi2, 3)} · jeunes femmes : 57 % d'acceptation`);
 s.addNotes(`Les moins de 25 ans sont acceptés à ${pct(age.taux_défavorisé)} contre ${pct(age.taux_favorisé)}, soit un ratio de ${fmt(age.DIR)}, à la limite de la règle des 4/5. Les femmes à ${pct(sex.taux_défavorisé)} contre ${pct(sex.taux_favorisé)}. Les deux écarts sont significatifs (χ²). Un modèle entraîné là-dessus automatise cette discrimination en lui donnant une apparence de neutralité.`);
 
 // ---------- 4. Proxies ----------
-const prox = Object.entries(cpu.proxies_top).slice(0, 6);
+const prox = Object.entries(base.proxies_top).slice(0, 6);
 const NICE = { housing: "Logement", employment: "Ancienneté emploi", credit_history: "Historique de crédit", purpose: "Objet du prêt", job: "Emploi", telephone: "Téléphone", checking_status: "Compte courant", residence_since: "Ancienneté résidence" };
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Biais" });
 s.addText("Retirer l'âge ne suffit pas : les proxies", { placeholder: "title" });
-s.addChart(pres.charts.BAR, [
-  { name: "Âge < 25 ans", labels: prox.map(([k]) => NICE[k] || k), values: prox.map(([, v]) => v["V_age<25"]) },
-  { name: "Femmes", labels: prox.map(([k]) => NICE[k] || k), values: prox.map(([, v]) => v["V_femme"]) },
-], {
-  x: 0.4, y: 1.2, w: 5.6, h: 3.8, barDir: "bar", chartColors: [HEX.red, HEX.slate], catAxisOrientation: "maxMin",
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.4,
-  showLegend: true, legendPos: "b", legendFontSize: 10, showTitle: true, title: "Association avec le groupe protégé (V de Cramér)", titleFontSize: 12, titleColor: HEX.ink, ...quietAxes(),
-});
+figure(s, "proxies.png", 0.4, 1.15, 5.7, 3.9);
 txt(s, [
   { text: "Fairness through unawareness", options: { bold: true, breakLine: true } },
   { text: "Un modèle aveugle à l'âge peut le retrouver via des variables qui lui sont associées.", options: { breakLine: true } },
@@ -149,7 +154,7 @@ txt(s, [
 s.addNotes("Le V de Cramér mesure l'association entre chaque variable et le groupe protégé. Logement, ancienneté dans l'emploi et historique de crédit sont associés à l'âge : supprimer la colonne âge ne supprime pas l'information.");
 
 // ---------- 5. Réduction des biais ----------
-const rob = cpu.rf_robustness;
+const rob = base.rf_robustness;
 const rb = rob["biaisée"], rd = rob["débiaisée (sans var. sensibles + reweighing)"];
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Biais" });
 s.addText("Deux leviers combinés, validés sur 10 découpages", { placeholder: "title" });
@@ -163,14 +168,7 @@ txt(s, [
   { text: "2 · Reweighing (Kamiran & Calders)", options: { bold: true, breakLine: true, color: C.accent2 } },
   { text: "Poids w(g, y) = P(g) P(y) / P(g, y) dans la perte : la décision devient indépendante du groupe dans les données d'entraînement." },
 ], { x: 0.7, y: 3.2, w: 3.2, h: 1.6, fontSize: 13 });
-s.addChart(pres.charts.BAR, [
-  { name: "Biaisé (avant)", labels: ["SPD âge", "EOD âge", "SPD sexe", "EOD sexe"], values: [rb.SPD_age_mean, rb.EOD_age_mean, rb.SPD_sex_mean, rb.EOD_sex_mean] },
-  { name: "Débiaisé (après)", labels: ["SPD âge", "EOD âge", "SPD sexe", "EOD sexe"], values: [rd.SPD_age_mean, rd.EOD_age_mean, rd.SPD_sex_mean, rd.EOD_sex_mean] },
-], {
-  x: 4.4, y: 1.15, w: 5.2, h: 3.0, barDir: "col", chartColors: [HEX.red, HEX.green],
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "+0.00;-0.00;0.00", valAxisMinVal: -0.35, valAxisMaxVal: 0.05, valAxisLabelFormatCode: "0.0",
-  showLegend: true, legendPos: "b", legendFontSize: 10, showTitle: true, title: "Forêt aléatoire de référence : écart défavorisé − favorisé (0 = équité)", titleFontSize: 11, titleColor: HEX.ink, ...quietAxes(),
-});
+figure(s, "rf_robustness.png", 4.4, 1.15, 5.2, 3.05);
 txt(s, [
   { text: "Le modèle biaisé amplifie l'écart d'âge historique ", options: {} },
   { text: `(${sgn(rb.SPD_age_mean)} contre ${sgn(age.SPD)}). `, options: { bold: true } },
@@ -222,14 +220,12 @@ if (bench) {
     const o = { fontSize: 11, bold: chosen, fill: { color: chosen ? "E3F0EA" : THEME.colors.lt1 } };
     return [`${nice[m]}${chosen ? " ✓" : ""}`, fmt(r.auc), fmt(r.balanced_acc), sgn(r.SPD_age), sgn(r.SPD_sex), `${fmt(r.params_trainable_M, 2)} M`, `${Math.round(r.train_time_s)} s`, `${fmt(r.deploy_size_MB_fp16, 1)} Mo`].map((t) => ({ text: t, options: o }));
   });
-  s.addTable([head, ...rows], { x: 0.5, y: 1.3, w: 9.0, colW: [2.2, 0.8, 1.05, 0.85, 0.85, 1.15, 0.85, 1.25], border: { type: "solid", pt: 0.5, color: HEX.grid }, fontFace: "Calibri", valign: "middle", rowH: 0.42 });
-  const bAuc = ["full_ft", "lora", "distillation"].map((m) => `${nice[m].split(" (")[0]} ${fmt(row(m, "biased").auc)}`).join(" · ");
-  txt(s, `Configuration biaisée, pour comparaison (AUC) : ${bAuc}`, { x: 0.5, y: 3.15, w: 9.0, h: 0.35, fontSize: 11, color: C.accent3 });
-  card(s, 0.5, 3.6, 9.0, 1.3, C.background2);
+  s.addTable([head, ...rows], { x: 0.5, y: 1.1, w: 9.0, colW: [2.2, 0.8, 1.05, 0.85, 0.85, 1.15, 0.85, 1.25], border: { type: "solid", pt: 0.5, color: HEX.grid }, fontFace: "Calibri", valign: "middle", rowH: 0.3 });
   txt(s, [
-    { text: `Méthode retenue : ${nice[llm.chosen_method]}`, options: { bold: true, color: C.accent2, fontSize: 16, breakLine: true } },
-    { text: "Règle fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|. À 0,01 près, on garde le modèle le plus léger (principe de somme positive : performance, équité et sobriété)." },
-  ], { x: 0.75, y: 3.7, w: 8.5, h: 1.1, fontSize: 12 });
+    { text: `Retenu : ${nice[llm.chosen_method]}. `, options: { bold: true, color: C.accent2 } },
+    { text: "Règle fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe| ; à 0,01 près, le plus léger." },
+  ], { x: 0.5, y: 2.58, w: 9.0, h: 0.3, fontSize: 11 });
+  figure(s, "llm_benchmark.png", 0.5, 2.92, 9.0, 2.23);
 } else {
   pending(s, 0.5, 1.3, 9.0, 2.4, "Tableau AUC, accuracy équilibrée, SPD âge et sexe, paramètres entraînés, temps et taille pour les 3 méthodes.");
   txt(s, "Règle de choix fixée à l'avance : score = AUC − 0,5 |SPD âge| − 0,5 |SPD sexe|. À 0,01 près, on garde le modèle le plus léger.", { x: 0.5, y: 4.0, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
@@ -272,18 +268,7 @@ s.addNotes(cfBefore !== null && cfBefore < 0.05
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Démo et XAI" });
 s.addText("Pourquoi ? LIME et SHAP sur le LLM", { placeholder: "title" });
 if (llm) {
-  const short = (l) => (l.length > 34 ? l.slice(0, 33) + "…" : l);
-  [[llm.demo.lime_before, "LIME avant (biaisé)", 0.4], [llm.demo.lime_after, "LIME après (débiaisé)", 5.0]].forEach(([lst, title, x]) => {
-    const top = lst.slice(0, 6);
-    const pos = top.map(([, v]) => (v > 0 ? v : 0)), neg = top.map(([, v]) => (v < 0 ? v : 0));
-    s.addChart(pres.charts.BAR, [
-      { name: "favorise l'accord", labels: top.map(([n]) => short(n)), values: pos },
-      { name: "favorise le refus", labels: top.map(([n]) => short(n)), values: neg },
-    ], {
-      x, y: 1.15, w: 4.6, h: 2.9, barDir: "bar", barGrouping: "stacked", chartColors: [HEX.green, HEX.red], catAxisOrientation: "maxMin",
-      showLegend: false, showTitle: true, title, titleFontSize: 12, titleColor: HEX.ink, ...quietAxes(), catAxisLabelFontSize: 9, catAxisLabelPos: "low", valAxisLabelFormatCode: "0.00",
-    });
-  });
+  figure(s, "llm_lime_demo.png", 0.4, 1.1, 9.2, 2.95);
   const tm = llm.xai_timing_s;
   txt(s, [
     { text: "LIME ", options: { bold: true, color: C.accent2 } },
