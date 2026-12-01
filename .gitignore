@@ -4,3 +4,4 @@ slides/node_modules/
 slides/package-lock.json
 resultats.zip
 *.pyc
+.venv/

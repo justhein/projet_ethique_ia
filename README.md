@@ -24,10 +24,23 @@ Projet du cours **Ethics of AI #4** (ECE Paris, Ing Data & IA). L'objectif est d
 
 1. Ouvrir `projet_ethique_ia.ipynb` dans **Google Colab** (badge ci-dessus).
 2. *Exécution → Modifier le type d'exécution → GPU T4*.
-3. *Exécution → Tout exécuter* (45 à 60 minutes environ).
+3. *Exécution → Tout exécuter* (environ 30 minutes en mode rapide).
 4. À la fin, `resultats.zip` est téléchargé. Il contient `results/` (dont `summary.json`) et `figures/`.
 
-Sans GPU, la partie LLM est très lente. `SMOKE_TEST=1` sert uniquement à tester le code avec des mini-modèles aléatoires : les résultats LLM n'ont alors aucun sens.
+### Sur un Mac Apple Silicon (M1 à M5)
+
+Le notebook utilise automatiquement la puce du Mac (MPS). Le mode rapide (`FAST=1`, par défaut) prend environ 30 minutes ; `FAST=0` lance la version complète (Pythia-410m, beaucoup plus longue).
+
+```bash
+git clone -b projet https://github.com/justhein/projet_ethique_ia.git && cd projet_ethique_ia
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt jupyter
+jupyter nbconvert --to notebook --execute projet_ethique_ia.ipynb --output projet_ethique_ia.ipynb --ExecutePreprocessor.timeout=-1
+```
+
+Les résultats arrivent dans `results/`, `figures/` et `resultats.zip`.
+
+Sans GPU ni puce Apple, la partie LLM est très lente. `SMOKE_TEST=1` sert uniquement à tester le code avec des mini-modèles aléatoires : les résultats LLM n'ont alors aucun sens.
 
 ## Régénérer les slides avec les résultats Colab
 

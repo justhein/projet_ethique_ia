@@ -67,7 +67,7 @@ function pending(slide, x, y, w, h, what) {
   slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: C.background2 }, line: { color: HEX.slate, dashType: "dash", width: 1 }, objectName: "pending" });
   txt(slide, [
     { text: "Résultats LLM à générer\n", options: { bold: true, fontSize: 16, color: C.accent3, align: "center" } },
-    { text: `${what}\nExécuter projet_ethique_ia.ipynb sur Colab (GPU T4), placer results/summary.json dans le repo, puis « node slides/build_slides.js ».`, options: { fontSize: 12, color: C.accent3, align: "center" } },
+    { text: `${what}\nExécuter projet_ethique_ia.ipynb (Colab GPU ou Mac Apple Silicon), placer results/summary.json dans le repo, puis « node slides/build_slides.js ».`, options: { fontSize: 12, color: C.accent3, align: "center" } },
   ], { x: x + 0.3, y: y + 0.25, w: w - 0.6, h: h - 0.5, valign: "middle", align: "center" });
 }
 const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt", titleFontFace: "+mn-lt", legendFontFace: "+mn-lt" };
@@ -183,11 +183,13 @@ pres.addSection({ title: "LLM" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "LLM" });
 s.addText("Trois façons d'adapter un LLM (Pythia)", { placeholder: "title" });
 const bench = llm ? llm.llm_benchmark : null;
+const size = (name) => name.split("-").pop();
+const SZ = llm && llm.models ? { base: size(llm.models.base), student: size(llm.models.student) } : { base: "410m", student: "160m" };
 const row = (m, setup = "debiased") => bench && bench.find((r) => r.method === m && r.setup === setup);
 const methods = [
-  { key: "full_ft", name: "Full fine-tuning", model: "Pythia-410m", what: "Tous les paramètres sont entraînés", pro: "Meilleure performance potentielle", con: "Coûteux, risque de sur-apprentissage" },
-  { key: "lora", name: "LoRA", model: "Pythia-410m, rang 16", what: "Petites matrices dans l'attention et le MLP, modèle de base gelé", pro: "Très peu de paramètres, rapide", con: "Peut plafonner sous le full FT" },
-  { key: "distillation", name: "Distillation", model: "Pythia-410m → 160m", what: "Un élève imite les probabilités d'un professeur fine-tuné", pro: "Modèle léger et rapide en production", con: "Perte attendue, dépend du professeur" },
+  { key: "full_ft", name: "Full fine-tuning", model: `Pythia-${SZ.base}`, what: "Tous les paramètres sont entraînés", pro: "Meilleure performance potentielle", con: "Coûteux, risque de sur-apprentissage" },
+  { key: "lora", name: "LoRA", model: `Pythia-${SZ.base}, rang 16`, what: "Petites matrices dans l'attention et le MLP, modèle de base gelé", pro: "Très peu de paramètres, rapide", con: "Peut plafonner sous le full FT" },
+  { key: "distillation", name: "Distillation", model: `Pythia-${SZ.base} → ${SZ.student}`, what: "Un élève imite les probabilités d'un professeur fine-tuné", pro: "Modèle léger et rapide en production", con: "Perte attendue, dépend du professeur" },
 ];
 methods.forEach((m, i) => {
   const x = 0.5 + i * 3.07, r = row(m.key);
@@ -207,14 +209,14 @@ methods.forEach((m, i) => {
 });
 txt(s, "Protocole commun : demande sérialisée en texte → tête de classification (accord / refus) · pondération des exemples · meilleure époque sur la validation · chaque méthode entraînée en configuration biaisée et débiaisée.",
   { x: 0.5, y: 4.4, w: 9.0, h: 0.7, fontSize: 12, color: C.text2 });
-s.addNotes("Les trois méthodes du cours 3, sur la famille Pythia (modèles ouverts, données d'entraînement documentées). Chaque demande est transformée en texte puis classée. Pour la distillation, le Pythia-410m du full FT sert de professeur à un Pythia-160m.");
+s.addNotes(`Les trois méthodes du cours 3, sur la famille Pythia (modèles ouverts, données d'entraînement documentées). Chaque demande est transformée en texte puis classée. Pour la distillation, le Pythia-${SZ.base} du full FT sert de professeur à un Pythia-${SZ.student}.`);
 
 // ---------- 7. Benchmark ----------
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "LLM" });
 s.addText("Benchmark : performance, équité et coût", { placeholder: "title" });
 if (bench) {
   const head = ["Méthode (débiaisée)", "AUC", "Acc. équilibrée", "SPD âge", "SPD sexe", "Param. entraînés", "Temps", "Taille déployée"].map((t) => ({ text: t, options: { bold: true, color: THEME.colors.lt1, fill: { color: THEME.colors.dk1 }, fontSize: 11 } }));
-  const nice = { full_ft: "Full FT (410m)", lora: "LoRA (410m)", distillation: "Distillation (410m → 160m)" };
+  const nice = { full_ft: `Full FT (${SZ.base})`, lora: `LoRA (${SZ.base})`, distillation: `Distillation (${SZ.base} → ${SZ.student})` };
   const rows = ["full_ft", "lora", "distillation"].map((m) => {
     const r = row(m), chosen = m === llm.chosen_method;
     const o = { fontSize: 11, bold: chosen, fill: { color: chosen ? "E3F0EA" : THEME.colors.lt1 } };
