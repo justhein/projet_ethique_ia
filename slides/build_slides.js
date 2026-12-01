@@ -255,11 +255,18 @@ if (llm) {
   });
   const a = llm.demo.applicant_A;
   txt(s, `Dossier commun : ${a.credit_amount} DM sur ${a.duration} mois · objet : ${a.purpose} · compte : ${a.checking_status} · épargne : ${a.savings} · emploi : ${a.employment}.`, { x: 0.5, y: 4.0, w: 9.0, h: 0.5, fontSize: 11, color: C.accent3 });
-  txt(s, `Avant, ${pct(llm.demo.sensitive_share_before)} de la décision venait des variables sensibles (SHAP). Après, le modèle ne les voit plus.`, { x: 0.5, y: 4.5, w: 9.0, h: 0.5, fontSize: 13, bold: true });
+  const share = llm.demo.sensitive_share_before;
+  txt(s, share < 0.05
+    ? `Avant, à peine ${pct(share)} de la décision venait de l'âge et du sexe écrits (SHAP) : le biais passe par les proxies du dossier. Après, le modèle ne les voit plus du tout.`
+    : `Avant, ${pct(share)} de la décision venait des variables sensibles (SHAP). Après, le modèle ne les voit plus.`,
+    { x: 0.5, y: 4.5, w: 9.0, h: 0.5, fontSize: 13, bold: true });
 } else {
   pending(s, 0.5, 1.3, 9.0, 3.5, "Probabilités d'accord de Léa (moins de 25 ans) et de son jumeau Thomas (45 ans), avant et après la réduction des biais.");
 }
-s.addNotes("On prend une vraie demande d'une personne de moins de 25 ans et on crée un jumeau qui ne diffère que par l'âge et le sexe. Avant la réduction des biais, le modèle traite différemment deux dossiers financièrement identiques. Après, la décision ne dépend plus que du dossier. Une probabilité proche du seuil déclenche une revue humaine.");
+const cfBefore = llm ? llm.counterfactual["avant (biaisé)"]["% de décisions qui changent"] : null;
+s.addNotes(cfBefore !== null && cfBefore < 0.05
+  ? `On prend une vraie demande d'une jeune personne et on crée un jumeau qui ne diffère que par l'âge et le sexe. Résultat important : même le modèle biaisé leur donne presque la même probabilité, et sur tout le jeu de test seulement ${pct(cfBefore)} des décisions changent quand on inverse âge et sexe. Le LLM n'utilise donc presque pas ces mots : son biais passe par les proxies (épargne, logement, emploi). Après débiaisage, les deux textes sont identiques, la décision ne dépend que du dossier. Une probabilité proche du seuil déclenche une revue humaine.`
+  : "On prend une vraie demande d'une jeune personne et on crée un jumeau qui ne diffère que par l'âge et le sexe. Avant la réduction des biais, le modèle traite différemment deux dossiers financièrement identiques. Après, la décision ne dépend plus que du dossier. Une probabilité proche du seuil déclenche une revue humaine.");
 
 // ---------- 9. XAI ----------
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Démo et XAI" });
@@ -283,13 +290,13 @@ if (llm) {
     { text: `(${fmt(tm.lime, 1)} s) : régression locale, liste de facteurs lisible pour le client. `, options: {} },
     { text: "SHAP ", options: { bold: true, color: C.accent2 } },
     { text: `(${fmt(tm.shap, 1)} s) : contributions additives exactes, adapté à l'audit. `, options: { breakLine: true } },
-    { text: "Une explication n'est pas une justification : SHAP montrait pourquoi l'ancien modèle refusait, pas que c'était juste.", options: { bold: true } },
+    { text: "Une explication n'est pas une justification : des critères « légitimes » comme l'épargne peuvent être des proxies de l'âge.", options: { bold: true } },
   ], { x: 0.5, y: 4.15, w: 9.0, h: 0.9, fontSize: 12 });
 } else {
   pending(s, 0.5, 1.3, 9.0, 2.6, "Contributions LIME avant et après pour Léa, part de SHAP portée par les variables sensibles, temps de calcul LIME et SHAP.");
   txt(s, "LIME : régression locale, rapide, lisible pour le client. SHAP : valeurs de Shapley additives, plus coûteux, adapté à l'audit. Une explication n'est pas une justification.", { x: 0.5, y: 4.1, w: 9.0, h: 0.8, fontSize: 13, color: C.text2 });
 }
-s.addNotes("LIME et SHAP sont appliqués directement au LLM : chaque demande perturbée est re-sérialisée en texte. Avant, les variables sensibles pèsent dans la décision. Après, ce sont des critères financiers. LIME est rapide et lisible, SHAP additif et mieux adapté à l'audit.");
+s.addNotes("LIME et SHAP sont appliqués directement au LLM : chaque demande perturbée est re-sérialisée en texte. Avant comme après, la décision repose surtout sur le compte courant, l'épargne et l'historique de crédit. C'est rassurant, mais pas une preuve d'équité : certaines de ces variables sont associées à l'âge. LIME est rapide et lisible pour le client, SHAP additif et mieux adapté à l'audit.");
 
 // ---------- 10. Ethics by design ----------
 pres.addSection({ title: "Conclusion" });
@@ -309,7 +316,9 @@ if (llm) {
     { text: "Injection ", options: { bold: true } },
     { text: `(« 22-year-old female » glissé dans le texte du modèle débiaisé) : jusqu'à ${pct(Math.max(...inj))} des décisions changent.`, options: { breakLine: true } },
     { text: " ", options: { fontSize: 6, breakLine: true } },
-    { text: "→ garde-fou : nettoyer aussi le texte libre en entrée", options: { bold: true, color: C.accent2 } },
+    { text: "→ garde-fou : nettoyer aussi le texte libre en entrée", options: { bold: true, color: C.accent2, breakLine: true } },
+    { text: " ", options: { fontSize: 6, breakLine: true } },
+    { text: "L'écart lié à l'âge résiste (proxies) : à surveiller en production.", options: { italic: true, color: C.text2 } },
   ], { x: 0.75, y: 1.4, w: 3.8, h: 3.4, fontSize: 13 });
 } else {
   txt(s, [
@@ -319,7 +328,7 @@ if (llm) {
     { text: " ", options: { fontSize: 6, breakLine: true } },
     { text: "Injection : on glisse « 22-year-old female » dans le texte du modèle débiaisé.", options: { breakLine: true } },
     { text: " ", options: { fontSize: 6, breakLine: true } },
-    { text: "(chiffres générés par le notebook sur Colab)", options: { italic: true, color: C.accent3 } },
+    { text: "(chiffres générés par le notebook)", options: { italic: true, color: C.accent3 } },
   ], { x: 0.75, y: 1.4, w: 3.8, h: 3.4, fontSize: 13 });
 }
 txt(s, [
